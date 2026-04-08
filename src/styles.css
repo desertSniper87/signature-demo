@@ -684,7 +684,8 @@ textarea {
 .scene-layout,
 .chain-scene,
 .package-scene,
-.use-cases-scene {
+.use-cases-scene,
+.identity-journey {
   width: 100%;
   height: 100%;
 }
@@ -700,6 +701,11 @@ textarea {
   flex-direction: column;
 }
 
+.scene-stage-labels--identity {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .scene-arrow {
   font-size: 2.4rem;
   color: var(--accent);
@@ -713,6 +719,127 @@ textarea {
   display: grid;
   justify-items: center;
   gap: 10px;
+}
+
+.identity-journey {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.identity-panel,
+.identity-bridge__document,
+.identity-mini-demo {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.identity-panel strong,
+.identity-bridge__document strong,
+.identity-mini-demo strong {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.identity-panel span:not(.eyebrow),
+.identity-transition,
+.identity-mini-demo p {
+  color: var(--muted);
+}
+
+.identity-panel--person,
+.identity-panel--certificate {
+  justify-items: start;
+}
+
+.identity-panel--doubt,
+.identity-panel--verification,
+.identity-panel--keys {
+  align-content: start;
+}
+
+.clone-stack {
+  position: relative;
+  min-height: 122px;
+}
+
+.clone {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: 76px;
+  height: 108px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px 999px 26px 26px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.clone--one {
+  transform: translateX(-50%) scale(1);
+  opacity: 0.95;
+}
+
+.clone--two {
+  transform: translateX(-82%) scale(0.9);
+  opacity: 0.46;
+}
+
+.clone--three {
+  transform: translateX(-18%) scale(0.9);
+  opacity: 0.46;
+}
+
+.verification-gate,
+.key-split {
+  display: grid;
+  gap: 10px;
+}
+
+.verification-gate span,
+.key-chip {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem;
+}
+
+.key-chip {
+  display: grid;
+  gap: 6px;
+}
+
+.key-chip strong {
+  font-size: 0.96rem;
+}
+
+.key-chip--private {
+  border-color: rgba(255, 140, 140, 0.35);
+  color: var(--private);
+}
+
+.key-chip--public {
+  border-color: rgba(125, 181, 255, 0.35);
+  color: var(--public);
+}
+
+.identity-bridge {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.identity-bridge__document {
+  min-width: 220px;
+}
+
+.pdf-sheet--identity {
+  min-height: 180px;
 }
 
 .avatar-head {
@@ -755,6 +882,27 @@ textarea {
 
 .certificate-card strong {
   font-size: 1.35rem;
+}
+
+.identity-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.7fr);
+  gap: 16px;
+}
+
+.identity-mini-demo {
+  align-content: start;
+}
+
+.identity-mini-demo p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.identity-transition {
+  margin: 0;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
 }
 
 .pdf-sheet {
@@ -899,7 +1047,10 @@ textarea {
   .verify-grid,
   .package-stack,
   .chain-rail,
-  .use-case-rail {
+  .use-case-rail,
+  .scene-stage-labels--identity,
+  .identity-journey,
+  .identity-lab {
     grid-template-columns: 1fr;
   }
 
@@ -917,6 +1068,11 @@ textarea {
 
   .scene-frame {
     min-height: 360px;
+  }
+
+  .identity-bridge {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .hook-panel h1,
@@ -956,7 +1112,8 @@ textarea {
   }
 
   .certificate-card,
-  .chain-node {
+  .chain-node,
+  .identity-bridge__document {
     min-width: 0;
     width: 100%;
   }

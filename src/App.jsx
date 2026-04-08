@@ -6,21 +6,48 @@ gsap.registerPlugin(ScrollTrigger);
 
 const INITIAL_HASH_TEXT = "Loan Agreement\nBorrower: Rahim Uddin\nAmount: 500000 BDT";
 const VERIFY_SOURCE_TEXT = "Board Resolution\nApproved by: Ayesha Khan\nDate: 08 Apr 2026";
+const IDENTITY_PROFILES = [
+  {
+    name: "Rahim Uddin",
+    issuer: "Bangladesh Certifying Authority",
+    subject: "CN=Rahim Uddin, C=BD",
+    validFrom: "08 Apr 2026",
+    validTo: "08 Apr 2027",
+    publicKey: "RSA 2048 / 03:A7:91:4C:8E",
+  },
+  {
+    name: "Ayesha Khan",
+    issuer: "National Trust CA",
+    subject: "CN=Ayesha Khan, C=BD",
+    validFrom: "08 Apr 2026",
+    validTo: "08 Apr 2027",
+    publicKey: "RSA 2048 / 0F:62:AB:77:91",
+  },
+  {
+    name: "Nusrat Jahan",
+    issuer: "Government Root Trust",
+    subject: "CN=Nusrat Jahan, C=BD",
+    validFrom: "08 Apr 2026",
+    validTo: "08 Apr 2027",
+    publicKey: "RSA 2048 / 71:2C:EE:04:5A",
+  },
+];
 
 const STEPS = [
   {
     id: "identity",
     label: "01",
     kicker: "Identity",
-    question: "কে sign করছে?",
-    title: "তুমি কে, সেটা না জেনে trust শুরু হয় না।",
-    plain: "Trust starts only after identity is verified.",
+    question: "Who signed this?",
+    title: "Before you trust a signature, you must trust who it belongs to.",
+    plain: "Trust begins with identity, not the document.",
     intro:
-      "মানুষ থেকে digital identity. NID, eKYC, certificate issuance, certifying authority. এখান থেকেই cryptographic trust-এর জন্ম।",
-    stageTitle: "Human to Certificate",
+      "Someone appears, doubt follows, identity is verified, a certificate is issued, and a key pair is created. Only then do we know who can sign.",
+    stageTitle: "Identity to Key Pair",
     summary: [
-      "Identity comes first.",
-      "বাংলাদেশি PKI context-এ certificate usually ties a real person or organization to a key pair.",
+      "A signature means nothing if you cannot trust who owns it.",
+      "Real-world identity must be verified and bound to a certificate by a trusted authority.",
+      "The certificate carries the public key. The signer keeps the private key.",
     ],
   },
   {
@@ -395,35 +422,7 @@ function App() {
 
 function DeepDive({ stepId }) {
   if (stepId === "identity") {
-    return (
-      <details className="deep-dive">
-        <summary>ভেতরের স্তর দেখুন</summary>
-        <div className="deep-dive-body">
-          <p>
-            বাংলাদেশি PKI গল্পে identity usually starts with a verified person or
-            organization. That may involve NID, eKYC, organizational vetting,
-            and certificate issuance under a certifying authority.
-          </p>
-          <div className="info-grid">
-            <div>
-              <strong>Identity Inputs</strong>
-              <span>NID / passport / trade license / organizational proof</span>
-            </div>
-            <div>
-              <strong>Issuance</strong>
-              <span>CA binds identity to public key material</span>
-            </div>
-            <div>
-              <strong>Result</strong>
-              <span>A certificate that others can trust and inspect</span>
-            </div>
-          </div>
-          <a className="deep-link" href="https://cca.gov.bd" target="_blank" rel="noreferrer">
-            Official Bangladesh CCA →
-          </a>
-        </div>
-      </details>
-    );
+    return <IdentityLab />;
   }
 
   if (stepId === "document") {
@@ -525,24 +524,150 @@ function Scene({ step }) {
 function IdentityScene() {
   return (
     <div className="scene-stack">
-      <div className="scene-stage-labels">
-        <span>Before</span>
-        <span>After</span>
+      <div className="scene-stage-labels scene-stage-labels--identity">
+        <span>Signer</span>
+        <span>Doubt</span>
+        <span>Verification</span>
+        <span>Certificate</span>
+        <span>Keys</span>
       </div>
-      <div className="scene-layout">
-        <div className="avatar-node">
-          <div className="avatar-head" />
-          <div className="avatar-body" />
+      <div className="identity-journey">
+        <div className="identity-panel identity-panel--person">
+          <div className="avatar-node">
+            <div className="avatar-head" />
+            <div className="avatar-body" />
+          </div>
+          <strong>Every signature comes from someone.</strong>
+        </div>
+
+        <div className="identity-panel identity-panel--doubt">
+          <div className="clone-stack">
+            <div className="clone clone--one" />
+            <div className="clone clone--two" />
+            <div className="clone clone--three" />
+          </div>
+          <strong>But how do you know who they really are?</strong>
+        </div>
+
+        <div className="identity-panel identity-panel--verification">
+          <div className="verification-gate">
+            <span>ID card</span>
+            <span>Face match</span>
+            <span>Approval</span>
+          </div>
+          <strong>Identity must be verified.</strong>
+          <span>Real-world identity to digitally confirmed</span>
+        </div>
+
+        <div className="identity-panel identity-panel--certificate">
+          <span className="eyebrow">X.509 Certificate</span>
+          <strong>CN=Rahim Uddin</strong>
+          <span>Issuer: Bangladesh Certifying Authority</span>
+          <span>Valid: 08 Apr 2026 to 08 Apr 2027</span>
+        </div>
+
+        <div className="identity-panel identity-panel--keys">
+          <div className="key-split">
+            <div className="key-chip key-chip--private">
+              <span>Private key</span>
+              <strong>Kept secret</strong>
+            </div>
+            <div className="key-chip key-chip--public">
+              <span>Public key</span>
+              <strong>Shared widely</strong>
+            </div>
+          </div>
+          <strong>A key pair is created.</strong>
+        </div>
+      </div>
+      <div className="identity-bridge">
+        <div className="identity-bridge__document">
+          <span className="eyebrow">Ready</span>
+          <strong>Now we know who can sign.</strong>
         </div>
         <div className="scene-arrow">→</div>
-        <div className="certificate-card">
-          <span className="eyebrow">Certificate</span>
-          <strong>CN=Rahim Uddin</strong>
-          <span>Issuer: Trusted CA</span>
-          <span>Key Usage: Digital Signature</span>
+        <div className="pdf-sheet pdf-sheet--identity">
+          <div className="pdf-lines" />
+          <div className="pdf-lines short" />
+          <div className="pdf-lines" />
         </div>
       </div>
     </div>
+  );
+}
+
+function IdentityLab() {
+  const [profileIndex, setProfileIndex] = useState(0);
+
+  const profile = IDENTITY_PROFILES[profileIndex];
+
+  const handleGenerate = () => {
+    setProfileIndex((current) => (current + 1) % IDENTITY_PROFILES.length);
+  };
+
+  return (
+    <details className="deep-dive" open>
+      <summary>Learn more: identity to certificate</summary>
+      <div className="deep-dive-body">
+        <p>
+          In Bangladesh PKI-style flows, trust starts when a real person or
+          organization is verified through NID, eKYC, face match, or formal
+          approval, then bound to a certificate by a trusted authority.
+        </p>
+        <div className="info-grid">
+          <div>
+            <strong>Identity Inputs</strong>
+            <span>NID, eKYC, organizational proof, approval checks</span>
+          </div>
+          <div>
+            <strong>CA Role</strong>
+            <span>The certificate authority binds verified identity to a public key</span>
+          </div>
+          <div>
+            <strong>Trust Anchor</strong>
+            <span>Verifiers trust the issuing chain because it leads to a known root</span>
+          </div>
+        </div>
+        <div className="identity-lab">
+          <div className="certificate-table">
+            <div>
+              <strong>Subject</strong>
+              <span>{profile.subject}</span>
+            </div>
+            <div>
+              <strong>Issuer</strong>
+              <span>{profile.issuer}</span>
+            </div>
+            <div>
+              <strong>Valid From</strong>
+              <span>{profile.validFrom}</span>
+            </div>
+            <div>
+              <strong>Valid To</strong>
+              <span>{profile.validTo}</span>
+            </div>
+            <div>
+              <strong>Public Key</strong>
+              <span>{profile.publicKey}</span>
+            </div>
+          </div>
+          <div className="identity-mini-demo">
+            <span className="output-label">Generate identity</span>
+            <strong>{profile.name}</strong>
+            <p>Fake user becomes verified identity, certificate, and key pair.</p>
+            <button className="action-button" type="button" onClick={handleGenerate}>
+              Generate identity
+            </button>
+          </div>
+        </div>
+        <p className="identity-transition">
+          We now know who can sign. But how do we ensure the document itself has not changed?
+        </p>
+        <a className="deep-link" href="https://cca.gov.bd" target="_blank" rel="noreferrer">
+          Official Bangladesh CCA →
+        </a>
+      </div>
+    </details>
   );
 }
 
