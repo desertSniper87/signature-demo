@@ -61,7 +61,7 @@ export function HashingScene({ lang }) {
                         <span>1</span>
                     </div>
                     <div className="hash-box">SHA-256: 9c4e...61bf</div>
-                    <span>{isBn ? "আমরা document-এর একটি fingerprint তৈরি করি।" : "We create a fingerprint of the document."}</span>
+                    <span>{isBn ? "আমরা document-এর fingerprint তৈরি করি।" : "We create a fingerprint of the document."}</span>
                 </div>
                 <div className="hash-panel">
                     <div className="bit-cloud bit-cloud--muted">
@@ -74,7 +74,7 @@ export function HashingScene({ lang }) {
                         <span>1</span>
                     </div>
                     <div className="hash-box hash-box--danger">SHA-256: e1aa...7d2c</div>
-                    <span>{isBn ? "একটি character বদলালেই fingerprint সম্পূর্ণ বদলে যায়।" : "Change one character and the fingerprint completely changes."}</span>
+                    <span>{isBn ? "একটি character বদলালেই fingerprint পুরো বদলে যায়।" : "Change one character and the fingerprint completely changes."}</span>
                 </div>
                 <div className="hash-panel hash-panel--pipeline">
                     <div className="hash-length-stack">

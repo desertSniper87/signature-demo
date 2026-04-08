@@ -1,6 +1,5 @@
 import { useRef, useLayoutEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap, ScrollTrigger } from "../../utils/gsap";
 
 export function StickyTransformScene({ steps, copy, visualComponents }) {
   const containerRef = useRef(null);
@@ -10,19 +9,32 @@ export function StickyTransformScene({ steps, copy, visualComponents }) {
   const signStep = steps[2];
 
   useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      // Pin the visual container while scrolling through ALL 3 text sections
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: "top top",
-        end: "bottom bottom",
-        pin: ".sticky-visual-container",
-        scrub: true,
-      });
+    const container = containerRef.current;
+    if (!container) {
+      return undefined;
+    }
 
-      // Animate text blocks
-      const textBlocks = gsap.utils.toArray(".floating-text-block");
-      textBlocks.forEach((block) => {
+    const visualContainer = container.querySelector(".sticky-visual-container");
+    const textBlocks = container.querySelectorAll(".floating-text-block");
+    const visualDoc = container.querySelector(".visual-doc");
+    const visualHash = container.querySelector(".visual-hash");
+    const visualSign = container.querySelector(".visual-sign");
+    const disposables = [];
+
+    if (visualContainer) {
+      disposables.push(
+        ScrollTrigger.create({
+          trigger: container,
+          start: "top top",
+          end: "bottom bottom",
+          pin: visualContainer,
+          scrub: true,
+        }),
+      );
+    }
+
+    textBlocks.forEach((block) => {
+      disposables.push(
         gsap.fromTo(
           block,
           { opacity: 0.2, y: 50 },
@@ -36,30 +48,33 @@ export function StickyTransformScene({ steps, copy, visualComponents }) {
               end: "top 40%",
               scrub: true,
             },
-          }
-        );
-      });
+          },
+        ),
+      );
+    });
 
-      // TIMELINE FOR CENTRAL VISUALS
+    if (visualDoc && visualHash && visualSign) {
       const timeline = gsap.timeline({
         scrollTrigger: {
-          trigger: containerRef.current,
+          trigger: container,
           start: "10% top",
           end: "90% bottom",
           scrub: true,
-        }
+        },
       });
 
-      // Step 2: Transition from Doc to Hash
-      timeline.to(".visual-doc", { opacity: 0, scale: 0.8, duration: 1 })
-              .fromTo(".visual-hash", { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 1 }, "<")
-              
-      // Step 3: Transition from Hash to Signing
-      timeline.to(".visual-hash", { opacity: 0, duration: 1 }, "+=0.5")
-              .fromTo(".visual-sign", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1 }, "<");
+      timeline
+        .to(visualDoc, { opacity: 0, scale: 0.8, duration: 1 })
+        .fromTo(visualHash, { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 1 }, "<")
+        .to(visualHash, { opacity: 0, duration: 1 }, "+=0.5")
+        .fromTo(visualSign, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1 }, "<");
 
-    }, containerRef);
-    return () => ctx.revert();
+      disposables.push(timeline);
+    }
+
+    return () => {
+      disposables.forEach((item) => item?.kill?.());
+    };
   }, []);
 
   return (

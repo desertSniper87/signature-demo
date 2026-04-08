@@ -53,7 +53,7 @@
 
 .split-content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(320px, 0.85fr) minmax(640px, 1.15fr);
   max-width: 1400px;
   margin: 0 auto;
   gap: 8vw;
@@ -85,6 +85,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 4vh 0;
+  min-width: 0;
 }
 
 /* 3. Sticky Transform Scene (The Core) */
@@ -98,16 +100,18 @@
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   overflow: hidden;
+  padding: 0 4vw 0 34vw;
 }
 
 .scrolling-text-overlay {
   position: absolute;
   top: 0;
   left: 0;
-  width: 40%;
+  width: min(34vw, 520px);
   padding-left: 5vw;
+  z-index: 2;
 }
 
 .section-trigger {
@@ -132,11 +136,12 @@
 
 .visual-anchor {
   position: relative;
-  width: min(340px, 80vw);
-  height: min(480px, 70vh);
+  width: min(980px, 62vw);
+  height: min(900px, 84vh);
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 0;
 }
 
 .visual-anchor > div {
@@ -146,10 +151,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 28px;
-  background: var(--panel-strong);
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .anchor-hash, .anchor-key {
@@ -163,6 +168,7 @@
 .visual-component {
     width: 100%;
     height: 100%;
+    min-width: 0;
 }
 
 .absolute-centered {
@@ -219,9 +225,10 @@
 
 .hierarchy-content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(320px, 0.78fr) minmax(720px, 1.22fr);
   max-width: 1400px;
   margin: 0 auto;
+  gap: 4vw;
 }
 
 .hierarchy-text {
@@ -233,6 +240,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 4vh 4vw 4vh 0;
+  min-width: 0;
 }
 
 .chain-container {
@@ -242,14 +251,14 @@
   gap: 2rem;
 }
 
-.chain-node {
+.hierarchy-visual > .chain-container > .chain-node {
   padding: 24px;
   border: 1px solid var(--line-strong);
   border-radius: 99px;
   background: var(--panel-strong);
 }
 
-.chain-line {
+.hierarchy-visual > .chain-container > .chain-line {
   width: 4px;
   height: 60px;
   background: var(--accent-2);
@@ -272,4 +281,164 @@
   border-radius: 36px;
   padding: 4vw;
   box-shadow: 0 0 80px rgba(142, 227, 255, 0.08);
+}
+
+/* Embedded full-scene visuals need more room inside cinematic wrappers */
+.split-visual .scene-stack,
+.sticky-visual-container .scene-stack,
+.hierarchy-visual .scene-stack {
+  width: 100%;
+  height: 100%;
+}
+
+.split-visual .scene-stage-labels,
+.sticky-visual-container .scene-stage-labels,
+.hierarchy-visual .scene-stage-labels {
+  gap: 10px;
+}
+
+.split-visual .scene-stage-labels span,
+.sticky-visual-container .scene-stage-labels span,
+.hierarchy-visual .scene-stage-labels span {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.sticky-visual-container .hashing-journey,
+.hierarchy-visual .trust-journey {
+  gap: 12px;
+}
+
+.sticky-visual-container .hashing-journey,
+.sticky-visual-container .signing-journey {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sticky-visual-container .hash-panel--pipeline,
+.sticky-visual-container .sign-panel--document {
+  grid-column: 1 / -1;
+}
+
+.sticky-visual-container .hash-panel,
+.hierarchy-visual .trust-panel {
+  min-width: 0;
+  padding: 16px;
+}
+
+.sticky-visual-container .sign-panel {
+  min-width: 0;
+  padding: 16px;
+}
+
+.sticky-visual-container .hash-box,
+.hierarchy-visual .hash-box,
+.hierarchy-visual .chain-node,
+.hierarchy-visual .trust-store-list span,
+.hierarchy-visual .chain-rail span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sticky-visual-container .certificate-card,
+.hierarchy-visual .certificate-card,
+.sticky-visual-container .pdf-sheet,
+.hierarchy-visual .pdf-sheet {
+  min-width: 0;
+  width: 100%;
+}
+
+.hierarchy-visual .certificate-card strong,
+.sticky-visual-container .certificate-card strong {
+  font-size: clamp(1.1rem, 2vw, 1.8rem);
+  overflow-wrap: anywhere;
+}
+
+.sticky-visual-container .pdf-sheet--compact {
+  min-height: 170px;
+}
+
+.hierarchy-visual .chain-scene--compact .chain-node {
+  min-width: 0;
+  width: 100%;
+}
+
+.hierarchy-visual .chain-scene--compact {
+  width: 100%;
+}
+
+.hierarchy-visual .trust-final,
+.sticky-visual-container .trust-final,
+.sticky-visual-container .trust-journey,
+.sticky-visual-container .hashing-journey {
+  min-width: 0;
+}
+
+.sticky-visual-container .signing-constraint,
+.hierarchy-visual .trust-final {
+  flex-wrap: wrap;
+}
+
+.hierarchy-visual .trust-journey {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.hierarchy-visual .trust-panel:nth-child(4) {
+  grid-column: span 2;
+}
+
+.hierarchy-visual .trust-panel:nth-child(5) {
+  grid-column: span 1;
+}
+
+.sticky-visual-container .scene-arrow,
+.hierarchy-visual .scene-arrow {
+  font-size: 2rem;
+}
+
+@media (max-width: 1280px) {
+  .split-content,
+  .hierarchy-content {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .split-visual,
+  .hierarchy-visual {
+    height: auto;
+    min-height: 70svh;
+    padding: 0;
+  }
+
+  .sticky-visual-container {
+    justify-content: center;
+    padding: 0 3vw;
+  }
+
+  .scrolling-text-overlay {
+    width: min(40vw, 460px);
+  }
+
+  .visual-anchor {
+    width: min(920px, 74vw);
+  }
+}
+
+@media (max-width: 980px) {
+  .scrolling-text-overlay {
+    position: relative;
+    width: 100%;
+    padding: 0 24px;
+  }
+
+  .sticky-visual-container {
+    position: sticky;
+    top: 0;
+    padding: 0 24px;
+  }
+
+  .visual-anchor {
+    width: min(100%, 760px);
+    height: min(760px, 76vh);
+  }
 }

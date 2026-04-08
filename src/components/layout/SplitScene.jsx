@@ -1,23 +1,32 @@
 import { useRef, useLayoutEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap, ScrollTrigger } from "../../utils/gsap";
 
 export function SplitScene({ step, visualContainer }) {
   const containerRef = useRef(null);
   
   useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      // Pin the visual side while text scrolls
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: "top top",
-        end: "bottom bottom",
-        pin: ".split-visual",
-      });
+    const container = containerRef.current;
+    if (!container) {
+      return undefined;
+    }
 
-      // Reveal text blocks
-      const textBlocks = gsap.utils.toArray(".split-text-block");
-      textBlocks.forEach((block) => {
+    const visual = container.querySelector(".split-visual");
+    const textBlocks = container.querySelectorAll(".split-text-block");
+    const disposables = [];
+
+    if (visual) {
+      disposables.push(
+        ScrollTrigger.create({
+          trigger: container,
+          start: "top top",
+          end: "bottom bottom",
+          pin: visual,
+        }),
+      );
+    }
+
+    textBlocks.forEach((block) => {
+      disposables.push(
         gsap.fromTo(
           block,
           { opacity: 0.2, y: 30 },
@@ -31,11 +40,14 @@ export function SplitScene({ step, visualContainer }) {
               end: "top 40%",
               scrub: true,
             },
-          }
-        );
-      });
-    }, containerRef);
-    return () => ctx.revert();
+          },
+        ),
+      );
+    });
+
+    return () => {
+      disposables.forEach((item) => item?.kill?.());
+    };
   }, []);
 
   return (

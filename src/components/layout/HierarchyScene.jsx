@@ -1,24 +1,35 @@
 import { useRef, useLayoutEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap, ScrollTrigger } from "../../utils/gsap";
 
 export function HierarchyScene({ step, nodes }) {
   const containerRef = useRef(null);
   
   useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      // Pin the whole chain and draw it step by step
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: "top top",
-        end: "+=150%", // Extended scroll area for drawing the chain
-        pin: ".hierarchy-visual",
-        scrub: true,
-      });
+    const container = containerRef.current;
+    if (!container) {
+      return undefined;
+    }
 
-      // Animate text blocks
-      const textBlocks = gsap.utils.toArray(".split-text-block");
-      textBlocks.forEach((block) => {
+    const visual = container.querySelector(".hierarchy-visual");
+    const textBlocks = container.querySelectorAll(".split-text-block");
+    const chainNodes = container.querySelectorAll(".chain-node");
+    const chainLines = container.querySelectorAll(".chain-line");
+    const disposables = [];
+
+    if (visual) {
+      disposables.push(
+        ScrollTrigger.create({
+          trigger: container,
+          start: "top top",
+          end: "+=150%",
+          pin: visual,
+          scrub: true,
+        }),
+      );
+    }
+
+    textBlocks.forEach((block) => {
+      disposables.push(
         gsap.fromTo(
           block,
           { opacity: 0.2, x: -30 },
@@ -32,44 +43,54 @@ export function HierarchyScene({ step, nodes }) {
               end: "top 40%",
               scrub: true,
             },
-          }
-        );
-      });
-
-      // Draw lines and reveal nodes
-      gsap.fromTo(
-        ".chain-node",
-        { opacity: 0, scale: 0.8 },
-        {
-          opacity: 1,
-          scale: 1,
-          stagger: 0.5,
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "+=150%",
-            scrub: true,
           },
-        }
+        ),
       );
+    });
 
-      gsap.fromTo(
-        ".chain-line",
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          stagger: 0.5,
-          transformOrigin: "bottom center", // Draw upwards
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "+=150%",
-            scrub: true,
+    if (chainNodes.length) {
+      disposables.push(
+        gsap.fromTo(
+          chainNodes,
+          { opacity: 0, scale: 0.8 },
+          {
+            opacity: 1,
+            scale: 1,
+            stagger: 0.5,
+            scrollTrigger: {
+              trigger: container,
+              start: "top top",
+              end: "+=150%",
+              scrub: true,
+            },
           },
-        }
+        ),
       );
-    }, containerRef);
-    return () => ctx.revert();
+    }
+
+    if (chainLines.length) {
+      disposables.push(
+        gsap.fromTo(
+          chainLines,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            stagger: 0.5,
+            transformOrigin: "bottom center",
+            scrollTrigger: {
+              trigger: container,
+              start: "top top",
+              end: "+=150%",
+              scrub: true,
+            },
+          },
+        ),
+      );
+    }
+
+    return () => {
+      disposables.forEach((item) => item?.kill?.());
+    };
   }, []);
 
   return (

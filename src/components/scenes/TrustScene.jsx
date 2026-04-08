@@ -14,23 +14,23 @@ export function TrustScene({ lang }) {
                     <div className="verify-card verify-card--invalid">
                         <span>Signature</span>
                         <strong>VALID</strong>
-                        <span>Issuer: Unknown</span>
+                        <span>{isBn ? "Issuer: Unknown" : "Issuer: Unknown"}</span>
                     </div>
-                    <strong>{isBn ? "Signature valid, কিন্তু issuer-কে কি trust করবেন?" : "The signature is valid, but do you trust who issued it?"}</strong>
+                    <strong>{isBn ? "Signature valid, কিন্তু issuer-কে trust করবেন?" : "The signature is valid, but do you trust who issued it?"}</strong>
                 </div>
                 <div className="trust-panel">
                     <div className="certificate-card">
                         <span className="eyebrow">Certificate Authority</span>
                         <strong>{isBn ? "Trusted CA certificate issue করে" : "Trusted CA issues certificates"}</strong>
-                        <span>{isBn ? "একজন issuer identity-র জন্য vouch করে" : "Identity is vouched for by an issuer"}</span>
+                        <span>{isBn ? "Issuer identity-র জন্য vouch করে" : "Identity is vouched for by an issuer"}</span>
                     </div>
-                    <strong>{isBn ? "Certificate trusted authority-রা issue করে।" : "Certificates are issued by trusted authorities."}</strong>
+                    <strong>{isBn ? "Certificate trusted authority issue করে।" : "Certificates are issued by trusted authorities."}</strong>
                 </div>
                 <div className="trust-panel">
                     <div className="chain-scene chain-scene--compact">
-                        <div className="chain-node">User Certificate</div>
+                        <div className="chain-node">{isBn ? "User Cert" : "User Certificate"}</div>
                         <div className="chain-link" />
-                        <div className="chain-node">Intermediate CA</div>
+                        <div className="chain-node">{isBn ? "Intermediate" : "Intermediate CA"}</div>
                         <div className="chain-link" />
                         <div className="chain-node">Root CA</div>
                     </div>
@@ -46,22 +46,22 @@ export function TrustScene({ lang }) {
                         </div>
                     </div>
                     <span className="analogy-pill">{isBn ? "Passport Hierarchy" : "Passport Hierarchy"}</span>
-                    <strong>{isBn ? "Root authority-কে আপনার system trust করে।" : "Root authorities are trusted by your system."}</strong>
+                    <strong>{isBn ? "System root authority-কে trust করে।" : "Root authorities are trusted by your system."}</strong>
                 </div>
                 <div className="trust-panel">
                     <div className="ocsp-panel ocsp-panel--scene">
                         <div className="chain-rail">
-                            <span>User</span>
-                            <span>Intermediate</span>
+                            <span>{isBn ? "User" : "User"}</span>
+                            <span>{isBn ? "Intermediate" : "Intermediate"}</span>
                             <span>Root</span>
                             <span>OCSP</span>
                         </div>
                         <div className="ocsp-badges">
-                            <span className="ocsp-badge">Chain verified</span>
+                            <span className="ocsp-badge">{isBn ? "Chain verified" : "Chain verified"}</span>
                             <span className="ocsp-badge ocsp-badge--good">OCSP: GOOD</span>
                         </div>
                     </div>
-                    <strong>{isBn ? "System chain-এর প্রতিটি link validate করে এবং revocation status check করে।" : "The system validates each link and checks revocation status."}</strong>
+                    <strong>{isBn ? "System chain validate করে, তারপর revocation status check করে।" : "The system validates each link and checks revocation status."}</strong>
                 </div>
             </div>
             <div className="trust-final">

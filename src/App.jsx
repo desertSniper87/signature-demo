@@ -5,7 +5,6 @@ import {
   HeroScene,
   SplitScene,
   StickyTransformScene,
-  ComparisonScene,
   HierarchyScene,
   PanelScene,
 } from "./components/layout";

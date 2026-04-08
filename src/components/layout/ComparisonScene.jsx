@@ -1,31 +1,42 @@
 import { useRef, useLayoutEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap } from "../../utils/gsap";
 
 export function ComparisonScene({ step, leftVisual, rightVisual }) {
   const containerRef = useRef(null);
   
   useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      // Split reveal animation
-      gsap.fromTo(
-        ".comparison-panel",
-        { y: 50, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          stagger: 0.2,
-          scrollTrigger: {
-            trigger: ".comparison-grid",
-            start: "top 75%",
-            end: "top 40%",
-            scrub: true,
+    const container = containerRef.current;
+    if (!container) {
+      return undefined;
+    }
+
+    const panels = container.querySelectorAll(".comparison-panel");
+    const textBlocks = container.querySelectorAll(".split-text-block");
+    const grid = container.querySelector(".comparison-grid");
+    const disposables = [];
+
+    if (panels.length && grid) {
+      disposables.push(
+        gsap.fromTo(
+          panels,
+          { y: 50, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            stagger: 0.2,
+            scrollTrigger: {
+              trigger: grid,
+              start: "top 75%",
+              end: "top 40%",
+              scrub: true,
+            },
           },
-        }
+        ),
       );
-      
-      const textBlocks = gsap.utils.toArray(".split-text-block");
-      textBlocks.forEach((block) => {
+    }
+
+    textBlocks.forEach((block) => {
+      disposables.push(
         gsap.fromTo(
           block,
           { opacity: 0.2, y: 30 },
@@ -39,11 +50,14 @@ export function ComparisonScene({ step, leftVisual, rightVisual }) {
               end: "top 50%",
               scrub: true,
             },
-          }
-        );
-      });
-    }, containerRef);
-    return () => ctx.revert();
+          },
+        ),
+      );
+    });
+
+    return () => {
+      disposables.forEach((item) => item?.kill?.());
+    };
   }, []);
 
   return (

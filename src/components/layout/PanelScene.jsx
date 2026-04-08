@@ -1,28 +1,38 @@
 import { useRef, useLayoutEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap } from "../../utils/gsap";
 
 export function PanelScene({ step, copy, children }) {
   const containerRef = useRef(null);
   
   useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".interactive-panel-card",
-        { opacity: 0, y: 50 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 80%",
-          },
-        }
-      );
-    }, containerRef);
-    return () => ctx.revert();
+    const container = containerRef.current;
+    if (!container) {
+      return undefined;
+    }
+
+    const panel = container.querySelector(".interactive-panel-card");
+    if (!panel) {
+      return undefined;
+    }
+
+    const tween = gsap.fromTo(
+      panel,
+      { opacity: 0, y: 50 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: container,
+          start: "top 80%",
+        },
+      },
+    );
+
+    return () => {
+      tween.kill();
+    };
   }, []);
 
   return (

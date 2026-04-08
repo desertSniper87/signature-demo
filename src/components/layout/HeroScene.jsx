@@ -1,47 +1,61 @@
 import { useRef, useLayoutEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap, ScrollTrigger } from "../../utils/gsap";
 
 export function HeroScene({ copy }) {
   const containerRef = useRef(null);
   
   useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      // Pin the hero scene for a moment as user starts scrolling
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: "top top",
-        end: "+=100%", // Pin for 1 viewport height
-        pin: true,
-        scrub: true,
-        animation: gsap.to(".hero-document", {
-            scale: 0.8,
-            y: 50,
-            opacity: 0.5,
-        })
-      });
-      
-      // Floating animation for the document
-      gsap.to(".hero-document", {
-          y: -15,
-          rotation: 2,
-          duration: 3,
-          yoyo: true,
-          repeat: -1,
-          ease: "sine.inOut"
-      });
+    const container = containerRef.current;
+    if (!container) {
+      return undefined;
+    }
 
-      // Text fade in
-      gsap.from(".hero-headline", {
+    const heroDocument = container.querySelector(".hero-document");
+    const headlines = container.querySelectorAll(".hero-headline");
+    const disposables = [];
+
+    if (heroDocument) {
+      const pinTween = gsap.to(heroDocument, {
+        scale: 0.8,
+        y: 50,
+        opacity: 0.5,
+        scrollTrigger: {
+          trigger: container,
+          start: "top top",
+          end: "+=100%",
+          pin: true,
+          scrub: true,
+        },
+      });
+      disposables.push(pinTween);
+
+      const floatTween = gsap.to(heroDocument, {
+        y: -15,
+        rotation: 2,
+        duration: 3,
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut",
+      });
+      disposables.push(floatTween);
+    }
+
+    if (headlines.length) {
+      disposables.push(
+        gsap.from(headlines, {
           opacity: 0,
           y: 30,
           duration: 1.5,
           stagger: 0.3,
           delay: 0.2,
-          ease: "power3.out"
-      });
-    }, containerRef);
-    return () => ctx.revert();
+          ease: "power3.out",
+        }),
+      );
+    }
+
+    return () => {
+      disposables.forEach((item) => item?.kill?.());
+    };
   }, []);
 
   return (
