@@ -86,15 +86,16 @@ const STEPS = [
     id: "signing",
     label: "04",
     kicker: "Signing",
-    question: "কে এই fingerprint seal করতে পারে?",
-    title: "Private key সেই fingerprint-কে seal করে।",
-    plain: "Only the private-key holder can produce the signature.",
+    question: "Who approved this document?",
+    title: "A verified identity approves the document by signing its fingerprint.",
+    plain: "The document fingerprint is locked using the signer's private key.",
     intro:
-      "Smart card, HSM, mobile signing, cloud signing. Mechanism may change. Principle stays the same: only the holder can create the signature.",
-    stageTitle: "Private key magic",
+      "Identity and hash finally meet here. The certificate identifies the signer, the private key performs the signing, and the result attaches back to the document as proof.",
+    stageTitle: "Identity meets hash",
     summary: [
-      "Signer identity and private key meet here.",
-      "This is the moment where authorship becomes cryptographic proof.",
+      "Only the private-key holder can create the signature.",
+      "The signature binds signer identity and document integrity together.",
+      "Without the right private key, the signature cannot be forged in practice.",
     ],
   },
   {
@@ -765,18 +766,64 @@ function HashingScene() {
 function SigningScene() {
   return (
     <div className="scene-stack">
-      <div className="scene-stage-labels">
-        <span>Input</span>
-        <span>Seal</span>
+      <div className="scene-stage-labels scene-stage-labels--signing">
+        <span>Identity</span>
+        <span>Fingerprint</span>
+        <span>Private key</span>
+        <span>Signature</span>
+        <span>Attached</span>
       </div>
-      <div className="scene-layout scene-layout--column">
-        <div className="hash-box hash-box--blue">Hash</div>
-        <div className="scene-arrow scene-arrow--down">↓</div>
-        <div className="key-device key-device--private">
-          <span>Private Key</span>
-          <strong>HSM / Smart Card / Mobile</strong>
+      <div className="signing-journey">
+        <div className="sign-panel">
+          <div className="certificate-card">
+            <span className="eyebrow">Verified identity</span>
+            <strong>CN=Rahim Uddin</strong>
+            <span>Certificate + public key</span>
+          </div>
+          <span>We now have a verified identity.</span>
         </div>
-        <div className="signature-seal">Signature Created</div>
+
+        <div className="sign-panel">
+          <div className="hash-box hash-box--blue">SHA-256: 9c4e...61bf</div>
+          <span>And we have the document fingerprint.</span>
+        </div>
+
+        <div className="sign-panel">
+          <div className="vault-card">
+            <div className="key-device key-device--private">
+              <span>Private Key</span>
+              <strong>HSM / Smart Card / Secure vault</strong>
+            </div>
+          </div>
+          <span>Only the owner controls the private key.</span>
+        </div>
+
+        <div className="sign-panel">
+          <div className="signing-box">
+            <span className="output-label">Signing</span>
+            <div className="scene-arrow scene-arrow--down">↓</div>
+            <div className="signature-seal">MEUCIQDx... signature blob</div>
+          </div>
+          <span>The fingerprint is signed using the private key.</span>
+        </div>
+
+        <div className="sign-panel sign-panel--document">
+          <div className="pdf-sheet pdf-sheet--compact">
+            <div className="pdf-lines" />
+            <div className="pdf-lines short" />
+            <div className="pdf-seal">Signed</div>
+          </div>
+          <div className="proof-list">
+            <span>Identity</span>
+            <span>Integrity</span>
+          </div>
+          <span>The signature attaches to the document and proves both.</span>
+        </div>
+      </div>
+      <div className="signing-constraint">
+        <div className="hash-box hash-box--danger">Wrong key or changed file → invalid</div>
+        <div className="scene-arrow">→</div>
+        <div className="hash-box hash-box--blue">Now anyone can verify it</div>
       </div>
     </div>
   );
@@ -976,7 +1023,23 @@ function HashLab() {
 function SigningLab() {
   const [mode, setMode] = useState("HSM");
   const [signature, setSignature] = useState("");
+  const [hashHex, setHashHex] = useState("");
   const [busy, setBusy] = useState(false);
+  const [text, setText] = useState(INITIAL_HASH_TEXT);
+
+  useEffect(() => {
+    let active = true;
+
+    digestText(text).then((value) => {
+      if (active) {
+        setHashHex(value);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [text]);
 
   const handleSign = async () => {
     setBusy(true);
@@ -992,7 +1055,7 @@ function SigningLab() {
         ["sign", "verify"],
       );
 
-      const fingerprint = await digestText(INITIAL_HASH_TEXT);
+      const fingerprint = await digestText(text);
       const signed = await crypto.subtle.sign(
         { name: "RSA-PSS", saltLength: 32 },
         keyPair.privateKey,
@@ -1006,9 +1069,13 @@ function SigningLab() {
   };
 
   return (
-    <details className="deep-dive">
-      <summary>Signing demo: private key ব্যবহার করুন</summary>
+    <details className="deep-dive" open>
+      <summary>Try signing: fingerprint + private key</summary>
       <div className="deep-dive-body">
+        <p>
+          Signing does not encrypt the whole document. It applies the private key
+          operation to the document fingerprint and produces a cryptographic blob.
+        </p>
         <div className="mode-switch">
           {["HSM", "Smart Card", "Mobile"].map((item) => (
             <button
@@ -1025,6 +1092,22 @@ function SigningLab() {
           Flow selected: <strong>{mode}</strong>. Demo signs the fingerprint string in-browser to
           illustrate the private key step.
         </p>
+        <textarea
+          className="code-input"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          spellCheck="false"
+        />
+        <div className="hash-output">
+          <div>
+            <span className="output-label">Hash</span>
+            <code>{hashHex || "Computing..."}</code>
+          </div>
+          <div>
+            <span className="output-label">Operation</span>
+            <strong>Private key sign</strong>
+          </div>
+        </div>
         <button className="action-button" type="button" onClick={handleSign} disabled={busy}>
           {busy ? "Signing..." : "Sign this fingerprint"}
         </button>
@@ -1032,8 +1115,28 @@ function SigningLab() {
           <div className="signature-output">
             <span className="output-label">Signature (Base64)</span>
             <code>{signature.slice(0, 144)}...</code>
+            <p className="demo-note">
+              Signature != readable document. It is a cryptographic blob others can verify.
+            </p>
           </div>
         ) : null}
+        <div className="info-grid">
+          <div>
+            <strong>Private key operation</strong>
+            <span>Signing happens with the signer's private key, not with the public key.</span>
+          </div>
+          <div>
+            <strong>Not full-document encryption</strong>
+            <span>The system signs the hash, not the entire file byte-for-byte as ciphertext.</span>
+          </div>
+          <div>
+            <strong>Typical algorithms</strong>
+            <span>Real systems often use RSA or ECDSA, depending on policy and infrastructure.</span>
+          </div>
+        </div>
+        <p className="identity-transition">
+          The signature is created. Now anyone can check whether it is valid.
+        </p>
       </div>
     </details>
   );
