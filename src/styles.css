@@ -559,6 +559,17 @@ textarea {
   background: rgba(109, 255, 179, 0.08);
 }
 
+.progress-item:focus-visible,
+.action-button:focus-visible,
+.chip:focus-visible,
+.hero-links a:focus-visible,
+.closing-links a:focus-visible,
+.deep-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px rgba(142, 227, 255, 0.12);
+}
+
 .demo-note {
   margin: 0;
 }
@@ -1408,5 +1419,19 @@ textarea {
   .hook-ghost {
     width: min(320px, 84%);
     min-height: 360px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
