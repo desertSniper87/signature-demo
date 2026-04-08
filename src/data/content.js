@@ -377,6 +377,7 @@ export const UI_COPY = {
     skipPlayground: "Skip to playground",
     currentStage: "Current Stage",
     bridgeLabel: "Bridge",
+    demoLabel: "Interactive demo",
     endToEndEyebrow: "End-to-End Playground",
     endToEndTitle: "Try it yourself: hash → sign → verify → status check",
     endToEndBody:
@@ -440,6 +441,7 @@ export const UI_COPY = {
     skipPlayground: "সরাসরি playground-এ যান",
     currentStage: "বর্তমান ধাপ",
     bridgeLabel: "সংযোগ",
+    demoLabel: "ইন্টারঅ্যাকটিভ ডেমো",
     endToEndEyebrow: "সম্পূর্ণ Playground",
     endToEndTitle: "নিজে করে দেখুন: hash → sign → verify → status check",
     endToEndBody:

@@ -7,7 +7,7 @@ export function DeepDive({ stepId, copy, lang }) {
 
   if (stepId === "document") {
     return (
-      <details className="deep-dive">
+      <details className="deep-dive" open>
         <summary>{copy.documentDiveSummary}</summary>
         <div className="deep-dive-body">
           <div className="document-card">
@@ -31,7 +31,7 @@ export function DeepDive({ stepId, copy, lang }) {
 
   if (stepId === "packaging") {
     return (
-      <details className="deep-dive">
+      <details className="deep-dive" open>
         <summary>{copy.packagingDiveSummary}</summary>
         <div className="deep-dive-body">
           <div className="package-stack">
@@ -54,7 +54,7 @@ export function DeepDive({ stepId, copy, lang }) {
   }
 
   return (
-    <details className="deep-dive">
+    <details className="deep-dive" open>
       <summary>{copy.useCaseDiveSummary}</summary>
       <div className="deep-dive-body">
         <div className="use-case-rail">

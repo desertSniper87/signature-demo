@@ -228,7 +228,15 @@ function App() {
           {steps.map((step, index) => (
             <article
               key={step.id}
-              className={index === activeStep ? "story-step is-active" : "story-step"}
+              className={
+                index === activeStep
+                  ? index % 2 === 1
+                    ? "story-step story-step--alt is-active"
+                    : "story-step is-active"
+                  : index % 2 === 1
+                    ? "story-step story-step--alt"
+                    : "story-step"
+              }
               data-index={index}
               ref={(node) => {
                 stepRefs.current[index] = node;
@@ -242,19 +250,26 @@ function App() {
                 <h3>{step.title}</h3>
                 {step.tldr ? <p className="step-tldr">{step.tldr}</p> : null}
               </div>
-              <p className="step-intro">{step.intro}</p>
-              <ul className="step-summary">
-                {step.summary.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              {step.bridge ? (
-                <div className="step-bridge">
-                  <span className="eyebrow">{copy.bridgeLabel}</span>
-                  <p>{step.bridge}</p>
+              <div className={index % 2 === 1 ? "step-layout step-layout--reverse" : "step-layout"}>
+                <div className="step-copy">
+                  <p className="step-intro">{step.intro}</p>
+                  <ul className="step-summary">
+                    {step.summary.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  {step.bridge ? (
+                    <div className="step-bridge">
+                      <span className="eyebrow">{copy.bridgeLabel}</span>
+                      <p>{step.bridge}</p>
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
-              <DeepDive stepId={step.id} copy={copy} lang={lang} />
+                <div className="step-demo">
+                  <p className="eyebrow step-demo-label">{copy.demoLabel}</p>
+                  <DeepDive stepId={step.id} copy={copy} lang={lang} />
+                </div>
+              </div>
             </article>
           ))}
         </section>
