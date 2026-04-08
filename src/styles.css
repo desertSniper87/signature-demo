@@ -728,7 +728,7 @@ textarea {
 
 .scene-stage-labels--identity {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .scene-stage-labels--hashing {
@@ -768,7 +768,7 @@ textarea {
 
 .identity-journey {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   align-items: stretch;
 }
@@ -827,7 +827,7 @@ textarea {
 .trust-panel strong,
 .vault-card strong,
 .signing-box strong {
-  font-size: 1rem;
+  font-size: 0.92rem;
   line-height: 1.45;
 }
 
@@ -844,6 +844,14 @@ textarea {
 .identity-panel--person,
 .identity-panel--certificate {
   justify-items: start;
+}
+
+.identity-panel--certificate {
+  grid-column: span 2;
+}
+
+.identity-panel--keys {
+  min-width: 0;
 }
 
 .identity-panel--doubt,
@@ -1032,7 +1040,7 @@ textarea {
 }
 
 .key-chip strong {
-  font-size: 0.96rem;
+  font-size: 0.88rem;
 }
 
 .key-chip--private {
