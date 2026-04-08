@@ -12,7 +12,9 @@ const STEPS = [
     id: "identity",
     label: "01",
     kicker: "Identity",
+    question: "কে sign করছে?",
     title: "তুমি কে, সেটা না জেনে trust শুরু হয় না।",
+    plain: "Trust starts only after identity is verified.",
     intro:
       "মানুষ থেকে digital identity. NID, eKYC, certificate issuance, certifying authority. এখান থেকেই cryptographic trust-এর জন্ম।",
     stageTitle: "Human to Certificate",
@@ -25,7 +27,9 @@ const STEPS = [
     id: "document",
     label: "02",
     kicker: "Document",
+    question: "কী জিনিসটাকে trust করতে হবে?",
     title: "নথি এখনো plain. কিন্তু এটি trust চায়।",
+    plain: "A document can exist before it becomes trustworthy.",
     intro:
       "PDF, contract, consent form, loan approval, procurement note. Document exists. But authenticity এখনও প্রমাণিত হয়নি।",
     stageTitle: "A document appears",
@@ -38,7 +42,9 @@ const STEPS = [
     id: "hashing",
     label: "03",
     kicker: "Hashing",
+    question: "পুরো file-এ কি sign করা হয়?",
     title: "আমরা পুরো document-এ সই দিই না। আমরা তার fingerprint-এ সই দিই।",
+    plain: "Hash is the fingerprint, not the full document.",
     intro:
       "Document breaks into bytes, bytes collapse into a hash. এক অক্ষর বদলালেই fingerprint পুরো বদলে যায়। এখানেই most users first get the concept.",
     stageTitle: "Document to fingerprint",
@@ -51,7 +57,9 @@ const STEPS = [
     id: "signing",
     label: "04",
     kicker: "Signing",
+    question: "কে এই fingerprint seal করতে পারে?",
     title: "Private key সেই fingerprint-কে seal করে।",
+    plain: "Only the private-key holder can produce the signature.",
     intro:
       "Smart card, HSM, mobile signing, cloud signing. Mechanism may change. Principle stays the same: only the holder can create the signature.",
     stageTitle: "Private key magic",
@@ -64,7 +72,9 @@ const STEPS = [
     id: "packaging",
     label: "05",
     kicker: "Packaging",
+    question: "Verifier কীভাবে context পায়?",
     title: "Document, signature, certificate. সবকিছু verify করার মতো করে bundled হয়।",
+    plain: "Verification works better when proof travels with the file.",
     intro:
       "CMS / PKCS#7 style packaging keeps the signature portable. Verifier শুধু file না, trust context-ও পেয়ে যায়।",
     stageTitle: "Everything gets bundled",
@@ -77,7 +87,9 @@ const STEPS = [
     id: "verification",
     label: "06",
     kicker: "Verification",
+    question: "Document বদলালে কী হয়?",
     title: "দলিল বদলালে signature টিকে না।",
+    plain: "If the hashes stop matching, trust collapses.",
     intro:
       "Verifier extracts the content again, recomputes the hash, checks the signature with the public key, and decides whether trust still holds.",
     stageTitle: "Compare and decide",
@@ -90,7 +102,9 @@ const STEPS = [
     id: "trust",
     label: "07",
     kicker: "Trust Chain",
+    question: "Verifier কেন এই certificate-কে মানবে?",
     title: "Trust জাদু নয়। এটি একটি chain.",
+    plain: "Trust comes from certificate hierarchy and status checks.",
     intro:
       "Subscriber certificate, issuing CA, intermediate trust, root trust, revocation status. এই chain explain না করলে signature শুধু magic trick মনে হয়।",
     stageTitle: "Trust chain",
@@ -103,7 +117,9 @@ const STEPS = [
     id: "use-cases",
     label: "08",
     kicker: "Use Cases",
+    question: "এতে আসলে কার লাভ হয়?",
     title: "শেষে crypto নয়, workflow-টাই জেতে।",
+    plain: "The business win is less friction with better proof.",
     intro:
       "Bank forms, eKYC, contracts, procurement, government approvals. Digital signature succeeds when it removes friction without weakening proof.",
     stageTitle: "Real world",
@@ -215,47 +231,72 @@ function App() {
 
   return (
     <div className="app-shell" ref={rootRef}>
-      <header className="hero-block">
-        <div className="hero-copy">
-          <p className="eyebrow">Bangla Scrollytelling / Digital Signature</p>
-          <h1>
-            Identity থেকে trust.
-            <br />
-            Scroll করে দেখুন, কীভাবে একটি document বিশ্বাসযোগ্য হয়।
-          </h1>
-          <p className="hero-text">
-            এটি একটি journey: identity, hashing, signing, packaging, verification,
-            trust chain, revocation, and real-world use. Casual reader-এর জন্য
-            story. Technical reader-এর জন্য expandable crypto depth.
-          </p>
-          <div className="hero-links">
-            <a href="#story">Journey শুরু করুন</a>
-            <a href="#playground">Playground-এ যান</a>
+      <header className="hook-block">
+        <div className="hook-sticky">
+          <div className="hook-scene">
+            <div className="hook-document">
+              <span className="eyebrow">Document</span>
+              <div className="pdf-lines" />
+              <div className="pdf-lines short" />
+              <div className="pdf-lines" />
+              <div className="pdf-lines short" />
+            </div>
+            <div className="hook-ghost hook-ghost--one" />
+            <div className="hook-ghost hook-ghost--two" />
+            <div className="hook-questions">
+              <span>Who signed this?</span>
+              <span>Was it changed?</span>
+              <span>Can I trust the signer?</span>
+            </div>
+            <div className="hook-beam" />
           </div>
         </div>
 
-        <div className="hero-panel">
-          <div className="hero-badges">
-            <span>NID / eKYC</span>
-            <span>SHA-256</span>
-            <span>PKCS#7</span>
-            <span>OCSP</span>
-            <span>HSM</span>
-          </div>
-          <div className="hero-metrics">
-            <article>
-              <strong>01</strong>
-              <p>Identity precedes signature.</p>
-            </article>
-            <article>
-              <strong>02</strong>
-              <p>Hash turns content into fingerprint.</p>
-            </article>
-            <article>
-              <strong>03</strong>
-              <p>Trust survives only if verification does.</p>
-            </article>
-          </div>
+        <div className="hook-copy">
+          <section className="hook-panel">
+            <p className="eyebrow">Step 0 / Hook</p>
+            <h1>
+              A document can look complete.
+              <br />
+              But can you trust it?
+            </h1>
+            <p className="hero-text">
+              Anyone can create a file. Trust is harder. Appearance alone cannot
+              prove who signed it, whether it changed, or whether the signer should
+              be believed.
+            </p>
+          </section>
+
+          <section className="hook-panel">
+            <p className="eyebrow">Doubt</p>
+            <h2>একই file-এর একাধিক রূপ থাকতে পারে.</h2>
+            <p className="hero-text">
+              Sender name বদলাতে পারে, content edit হতে পারে, signature line fake
+              হতে পারে. A normal digital document is fragile until trust is built.
+            </p>
+          </section>
+
+          <section className="hook-panel">
+            <p className="eyebrow">Three Questions</p>
+            <ul className="hook-list">
+              <li>Who signed this?</li>
+              <li>Was it changed?</li>
+              <li>Can I trust the signer?</li>
+            </ul>
+          </section>
+
+          <section className="hook-panel">
+            <p className="eyebrow">Transformation</p>
+            <h2>Trust does not come from appearance. It is built.</h2>
+            <p className="hero-text">
+              Scroll to see how a plain document moves through identity, hashing,
+              signing, verification, and trust.
+            </p>
+            <div className="hero-links">
+              <a href="#story">Start the journey</a>
+              <a href="#playground">Skip to playground</a>
+            </div>
+          </section>
         </div>
       </header>
 
@@ -268,7 +309,9 @@ function App() {
             <div className="scene-meta">
               <p className="eyebrow">Current Stage</p>
               <h2>{STEPS[activeStep].stageTitle}</h2>
+              <p className="scene-question">{STEPS[activeStep].question}</p>
               <p>{STEPS[activeStep].intro}</p>
+              <p className="scene-plain">{STEPS[activeStep].plain}</p>
               <div className="progress-list">
                 {STEPS.map((step, index) => (
                   <button
@@ -305,6 +348,7 @@ function App() {
                 <p className="eyebrow">
                   {step.label} / {step.kicker}
                 </p>
+                <p className="step-question">{step.question}</p>
                 <h3>{step.title}</h3>
               </div>
               <p className="step-intro">{step.intro}</p>
@@ -480,17 +524,23 @@ function Scene({ step }) {
 
 function IdentityScene() {
   return (
-    <div className="scene-layout">
-      <div className="avatar-node">
-        <div className="avatar-head" />
-        <div className="avatar-body" />
+    <div className="scene-stack">
+      <div className="scene-stage-labels">
+        <span>Before</span>
+        <span>After</span>
       </div>
-      <div className="scene-arrow">→</div>
-      <div className="certificate-card">
-        <span className="eyebrow">Certificate</span>
-        <strong>CN=Rahim Uddin</strong>
-        <span>Issuer: Trusted CA</span>
-        <span>Key Usage: Digital Signature</span>
+      <div className="scene-layout">
+        <div className="avatar-node">
+          <div className="avatar-head" />
+          <div className="avatar-body" />
+        </div>
+        <div className="scene-arrow">→</div>
+        <div className="certificate-card">
+          <span className="eyebrow">Certificate</span>
+          <strong>CN=Rahim Uddin</strong>
+          <span>Issuer: Trusted CA</span>
+          <span>Key Usage: Digital Signature</span>
+        </div>
       </div>
     </div>
   );
@@ -498,13 +548,19 @@ function IdentityScene() {
 
 function DocumentScene() {
   return (
-    <div className="scene-layout scene-layout--column">
-      <div className="pdf-sheet">
-        <span className="eyebrow">PDF</span>
-        <div className="pdf-lines" />
-        <div className="pdf-lines short" />
-        <div className="pdf-lines" />
-        <div className="pdf-seal pdf-seal--ghost">Trust needed</div>
+    <div className="scene-stack">
+      <div className="scene-stage-labels">
+        <span>Content</span>
+        <span>State</span>
+      </div>
+      <div className="scene-layout scene-layout--column">
+        <div className="pdf-sheet">
+          <span className="eyebrow">PDF</span>
+          <div className="pdf-lines" />
+          <div className="pdf-lines short" />
+          <div className="pdf-lines" />
+          <div className="pdf-seal pdf-seal--ghost">Trust needed</div>
+        </div>
       </div>
     </div>
   );
@@ -512,89 +568,125 @@ function DocumentScene() {
 
 function HashingScene() {
   return (
-    <div className="scene-layout scene-layout--column">
-      <div className="pdf-sheet pdf-sheet--compact">
-        <div className="pdf-lines" />
-        <div className="pdf-lines short" />
+    <div className="scene-stack">
+      <div className="scene-stage-labels">
+        <span>Document</span>
+        <span>Fingerprint</span>
       </div>
-      <div className="bit-cloud">
-        <span>0</span>
-        <span>1</span>
-        <span>0</span>
-        <span>1</span>
-        <span>1</span>
-        <span>0</span>
+      <div className="scene-layout scene-layout--column">
+        <div className="pdf-sheet pdf-sheet--compact">
+          <div className="pdf-lines" />
+          <div className="pdf-lines short" />
+        </div>
+        <div className="bit-cloud">
+          <span>0</span>
+          <span>1</span>
+          <span>0</span>
+          <span>1</span>
+          <span>1</span>
+          <span>0</span>
+        </div>
+        <div className="hash-box">SHA-256: 9c4e...61bf</div>
       </div>
-      <div className="hash-box">SHA-256: 9c4e...61bf</div>
     </div>
   );
 }
 
 function SigningScene() {
   return (
-    <div className="scene-layout scene-layout--column">
-      <div className="hash-box">Hash</div>
-      <div className="scene-arrow scene-arrow--down">↓</div>
-      <div className="key-device">
-        <span>Private Key</span>
-        <strong>HSM / Smart Card / Mobile</strong>
+    <div className="scene-stack">
+      <div className="scene-stage-labels">
+        <span>Input</span>
+        <span>Seal</span>
       </div>
-      <div className="signature-seal">Signature Created</div>
+      <div className="scene-layout scene-layout--column">
+        <div className="hash-box hash-box--blue">Hash</div>
+        <div className="scene-arrow scene-arrow--down">↓</div>
+        <div className="key-device key-device--private">
+          <span>Private Key</span>
+          <strong>HSM / Smart Card / Mobile</strong>
+        </div>
+        <div className="signature-seal">Signature Created</div>
+      </div>
     </div>
   );
 }
 
 function PackagingScene() {
   return (
-    <div className="package-scene">
-      <div className="package-item">Document</div>
-      <div className="package-item">Signature</div>
-      <div className="package-item">Certificate</div>
-      <div className="package-item is-wide">CMS / PKCS#7 Bundle</div>
+    <div className="scene-stack">
+      <div className="scene-stage-labels">
+        <span>Pieces</span>
+        <span>Package</span>
+      </div>
+      <div className="package-scene">
+        <div className="package-item">Document</div>
+        <div className="package-item">Signature</div>
+        <div className="package-item">Certificate</div>
+        <div className="package-item is-wide">CMS / PKCS#7 Bundle</div>
+      </div>
     </div>
   );
 }
 
 function VerificationScene() {
   return (
-    <div className="scene-layout scene-layout--column">
-      <div className="verify-grid">
-        <div className="verify-card">
-          <span>Hash from document</span>
-          <strong>9c4e...61bf</strong>
-        </div>
-        <div className="verify-card">
-          <span>Hash from signature</span>
-          <strong>9c4e...61bf</strong>
-        </div>
+    <div className="scene-stack">
+      <div className="scene-stage-labels">
+        <span>Compare</span>
+        <span>Decision</span>
       </div>
-      <div className="match-pill">MATCH</div>
+      <div className="scene-layout scene-layout--column">
+        <div className="verify-grid">
+          <div className="verify-card">
+            <span>Hash from document</span>
+            <strong>9c4e...61bf</strong>
+          </div>
+          <div className="verify-card">
+            <span>Hash from signature</span>
+            <strong>9c4e...61bf</strong>
+          </div>
+        </div>
+        <div className="match-pill">MATCH</div>
+      </div>
     </div>
   );
 }
 
 function TrustScene() {
   return (
-    <div className="chain-scene">
-      <div className="chain-node">Signer Cert</div>
-      <div className="chain-link" />
-      <div className="chain-node">Issuing CA</div>
-      <div className="chain-link" />
-      <div className="chain-node">Root Trust</div>
-      <div className="ocsp-badge">OCSP: GOOD</div>
+    <div className="scene-stack">
+      <div className="scene-stage-labels">
+        <span>Chain</span>
+        <span>Status</span>
+      </div>
+      <div className="chain-scene">
+        <div className="chain-node">Signer Cert</div>
+        <div className="chain-link" />
+        <div className="chain-node">Issuing CA</div>
+        <div className="chain-link" />
+        <div className="chain-node">Root Trust</div>
+        <div className="ocsp-badge">OCSP: GOOD</div>
+      </div>
     </div>
   );
 }
 
 function UseCasesScene() {
   return (
-    <div className="use-cases-scene">
-      <div>Banking</div>
-      <div>eKYC</div>
-      <div>Contracts</div>
-      <div>Government</div>
-      <div>Procurement</div>
-      <div>Remote Approval</div>
+    <div className="scene-stack">
+      <div className="scene-stage-labels">
+        <span>Crypto</span>
+        <span>Workflow</span>
+      </div>
+      <div className="use-cases-scene">
+        <div>Banking</div>
+        <div>eKYC</div>
+        <div>Contracts</div>
+        <div>Government</div>
+        <div>Procurement</div>
+        <div>Remote Approval</div>
+      </div>
     </div>
   );
 }
