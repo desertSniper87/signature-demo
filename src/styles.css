@@ -524,9 +524,17 @@ textarea {
   grid-template-columns: 1.5fr 0.5fr;
 }
 
+.hash-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
 .hash-output code,
 .signature-output code,
-.stack-card code {
+.stack-card code,
+.hash-compare code,
+.document-card code {
   word-break: break-all;
   color: var(--accent);
   font-family: "IBM Plex Mono", monospace;
@@ -706,6 +714,11 @@ textarea {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+.scene-stage-labels--hashing {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .scene-arrow {
   font-size: 2.4rem;
   color: var(--accent);
@@ -728,9 +741,17 @@ textarea {
   align-items: stretch;
 }
 
+.hashing-journey {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
 .identity-panel,
 .identity-bridge__document,
-.identity-mini-demo {
+.identity-mini-demo,
+.hash-panel {
   display: grid;
   gap: 12px;
   padding: 18px;
@@ -741,14 +762,16 @@ textarea {
 
 .identity-panel strong,
 .identity-bridge__document strong,
-.identity-mini-demo strong {
+.identity-mini-demo strong,
+.hash-panel strong {
   font-size: 1rem;
   line-height: 1.45;
 }
 
 .identity-panel span:not(.eyebrow),
 .identity-transition,
-.identity-mini-demo p {
+.identity-mini-demo p,
+.hash-panel span {
   color: var(--muted);
 }
 
@@ -761,6 +784,22 @@ textarea {
 .identity-panel--verification,
 .identity-panel--keys {
   align-content: start;
+}
+
+.hash-panel {
+  align-content: start;
+}
+
+.hash-panel .pdf-sheet {
+  width: 100%;
+}
+
+.pdf-sheet--changed {
+  border-color: rgba(255, 125, 125, 0.34);
+}
+
+.pdf-seal--danger {
+  color: var(--danger);
 }
 
 .clone-stack {
@@ -940,10 +979,15 @@ textarea {
 
 .bit-cloud {
   display: flex;
+  flex-wrap: wrap;
   gap: 14px;
   color: var(--accent);
   font-family: "IBM Plex Mono", monospace;
   font-size: 1.5rem;
+}
+
+.bit-cloud--muted {
+  color: var(--accent-3);
 }
 
 .hash-box,
@@ -956,6 +1000,24 @@ textarea {
 
 .hash-box--blue {
   color: var(--public);
+}
+
+.hash-box--danger {
+  color: var(--danger);
+}
+
+.hash-box--small {
+  padding: 14px 16px;
+  font-size: 0.82rem;
+}
+
+.hash-panel--pipeline {
+  align-items: center;
+}
+
+.hash-length-stack {
+  display: grid;
+  gap: 10px;
 }
 
 .key-device {
@@ -1043,14 +1105,17 @@ textarea {
   .hook-block,
   .playground-grid,
   .hash-output,
+  .hash-compare,
   .info-grid,
   .verify-grid,
   .package-stack,
   .chain-rail,
   .use-case-rail,
   .scene-stage-labels--identity,
+  .scene-stage-labels--hashing,
   .identity-journey,
-  .identity-lab {
+  .identity-lab,
+  .hashing-journey {
     grid-template-columns: 1fr;
   }
 

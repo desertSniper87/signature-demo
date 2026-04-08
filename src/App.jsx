@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const INITIAL_HASH_TEXT = "Loan Agreement\nBorrower: Rahim Uddin\nAmount: 500000 BDT";
+const INITIAL_HASH_CHANGED_TEXT = "Loan Agreement\nBorrower: Rahim Uddin\nAmount: 900000 BDT";
 const VERIFY_SOURCE_TEXT = "Board Resolution\nApproved by: Ayesha Khan\nDate: 08 Apr 2026";
 const IDENTITY_PROFILES = [
   {
@@ -69,15 +70,16 @@ const STEPS = [
     id: "hashing",
     label: "03",
     kicker: "Hashing",
-    question: "পুরো file-এ কি sign করা হয়?",
-    title: "আমরা পুরো document-এ সই দিই না। আমরা তার fingerprint-এ সই দিই।",
-    plain: "Hash is the fingerprint, not the full document.",
+    question: "Has this document been changed?",
+    title: "We do not trust the appearance of a document. We trust its fingerprint.",
+    plain: "A tiny change creates a completely different fingerprint.",
     intro:
-      "Document breaks into bytes, bytes collapse into a hash. এক অক্ষর বদলালেই fingerprint পুরো বদলে যায়। এখানেই most users first get the concept.",
-    stageTitle: "Document to fingerprint",
+      "The document is reduced to a mathematical fingerprint. Change one character, one amount, or one date, and the fingerprint changes completely.",
+    stageTitle: "Integrity through hashing",
     summary: [
-      "Hash is a one-way fingerprint of data.",
-      "Tiny content change. Completely different output.",
+      "Hash is the fingerprint of the document.",
+      "Even a tiny edit produces a dramatically different result.",
+      "This fixed-length fingerprint is what gets signed next.",
     ],
   },
   {
@@ -694,24 +696,67 @@ function DocumentScene() {
 function HashingScene() {
   return (
     <div className="scene-stack">
-      <div className="scene-stage-labels">
+      <div className="scene-stage-labels scene-stage-labels--hashing">
         <span>Document</span>
-        <span>Fingerprint</span>
+        <span>Tiny change</span>
+        <span>Hash</span>
+        <span>Different hash</span>
+        <span>Next</span>
       </div>
-      <div className="scene-layout scene-layout--column">
-        <div className="pdf-sheet pdf-sheet--compact">
-          <div className="pdf-lines" />
-          <div className="pdf-lines short" />
+      <div className="hashing-journey">
+        <div className="hash-panel">
+          <div className="pdf-sheet pdf-sheet--compact">
+            <div className="pdf-lines" />
+            <div className="pdf-lines short" />
+            <div className="pdf-seal">Amount: 10,000</div>
+          </div>
+          <strong>Now let&apos;s look at the document itself.</strong>
         </div>
-        <div className="bit-cloud">
-          <span>0</span>
-          <span>1</span>
-          <span>0</span>
-          <span>1</span>
-          <span>1</span>
-          <span>0</span>
+
+        <div className="hash-panel">
+          <div className="pdf-sheet pdf-sheet--compact pdf-sheet--changed">
+            <div className="pdf-lines" />
+            <div className="pdf-lines short" />
+            <div className="pdf-seal pdf-seal--danger">Amount: 100,000</div>
+          </div>
+          <strong>Even a tiny change can completely alter meaning.</strong>
         </div>
-        <div className="hash-box">SHA-256: 9c4e...61bf</div>
+
+        <div className="hash-panel">
+          <div className="bit-cloud">
+            <span>0</span>
+            <span>1</span>
+            <span>0</span>
+            <span>1</span>
+            <span>1</span>
+            <span>0</span>
+          </div>
+          <div className="hash-box">SHA-256: 9c4e...61bf</div>
+          <span>We create a fingerprint of the document.</span>
+        </div>
+
+        <div className="hash-panel">
+          <div className="bit-cloud bit-cloud--muted">
+            <span>1</span>
+            <span>1</span>
+            <span>0</span>
+            <span>0</span>
+            <span>1</span>
+            <span>1</span>
+          </div>
+          <div className="hash-box hash-box--danger">SHA-256: e1aa...7d2c</div>
+          <span>Change one character and the fingerprint completely changes.</span>
+        </div>
+
+        <div className="hash-panel hash-panel--pipeline">
+          <div className="hash-length-stack">
+            <div className="hash-box hash-box--small">File A → 64 chars</div>
+            <div className="hash-box hash-box--small">File B → 64 chars</div>
+            <div className="hash-box hash-box--small">File C → 64 chars</div>
+          </div>
+          <div className="scene-arrow">→</div>
+          <div className="hash-box hash-box--blue">This fingerprint gets signed</div>
+        </div>
       </div>
     </div>
   );
@@ -820,6 +865,7 @@ function HashLab() {
   const [text, setText] = useState(INITIAL_HASH_TEXT);
   const [hashHex, setHashHex] = useState("");
   const [baselineHash, setBaselineHash] = useState("");
+  const [changedHash, setChangedHash] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -836,23 +882,64 @@ function HashLab() {
       }
     });
 
+    digestText(INITIAL_HASH_CHANGED_TEXT).then((value) => {
+      if (active) {
+        setChangedHash(value);
+      }
+    });
+
     return () => {
       active = false;
     };
   }, [text]);
 
   const diffCount = countDiff(baselineHash, hashHex);
+  const changedVsOriginal = countDiff(baselineHash, changedHash);
+  const normalizedText = text.replace(/\r\n/g, "\n");
+  const quickExample =
+    normalizedText === "Hello" ? "hello" : normalizedText === "hello" ? "Hello" : "Hello";
 
   return (
     <details className="deep-dive" open>
-      <summary>Hash demo: এক অক্ষর বদলান</summary>
+      <summary>Try it yourself: change one character</summary>
       <div className="deep-dive-body">
+        <p>
+          Type text or paste a document excerpt. The hash updates instantly. A
+          tiny edit creates a completely different fingerprint.
+        </p>
+        <div className="demo-actions">
+          <button className="action-button" type="button" onClick={() => setText("Hello")}>
+            Use: Hello
+          </button>
+          <button className="action-button action-button--ghost" type="button" onClick={() => setText(quickExample)}>
+            Toggle case
+          </button>
+          <button
+            className="action-button action-button--ghost"
+            type="button"
+            onClick={() => setText(INITIAL_HASH_TEXT)}
+          >
+            Reset document
+          </button>
+        </div>
         <textarea
           className="code-input"
           value={text}
           onChange={(event) => setText(event.target.value)}
           spellCheck="false"
         />
+        <div className="hash-compare">
+          <div className="document-card">
+            <span className="output-label">Original document</span>
+            <strong>Amount: 500000 BDT</strong>
+            <code>{baselineHash || "Computing..."}</code>
+          </div>
+          <div className="document-card">
+            <span className="output-label">Tiny change</span>
+            <strong>Amount: 900000 BDT</strong>
+            <code>{changedHash || "Computing..."}</code>
+          </div>
+        </div>
         <div className="hash-output">
           <div>
             <span className="output-label">SHA-256</span>
@@ -863,6 +950,24 @@ function HashLab() {
             <strong>{diffCount}</strong>
           </div>
         </div>
+        <div className="info-grid">
+          <div>
+            <strong>Deterministic</strong>
+            <span>The same input always produces the same fingerprint.</span>
+          </div>
+          <div>
+            <strong>Fixed length</strong>
+            <span>SHA-256 always returns the same output size, regardless of file size.</span>
+          </div>
+          <div>
+            <strong>Hard to collide</strong>
+            <span>Two different documents should not produce the same hash in practice.</span>
+          </div>
+        </div>
+        <p className="identity-transition">
+          Original vs tiny change differs in {changedVsOriginal} positions. We now know if the
+          document has changed. But how do we prove who approved it?
+        </p>
       </div>
     </details>
   );
