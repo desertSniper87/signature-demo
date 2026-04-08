@@ -58,6 +58,8 @@ function App() {
             scrollTrigger: {
               trigger: step,
               start: "top 82%",
+              end: "top 20%",
+              scrub: 1,
             },
           },
         );
