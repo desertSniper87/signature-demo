@@ -153,6 +153,14 @@ export function HashLab({ lang }) {
             <span>{isBn ? "বাস্তবে দুইটি আলাদা document-এর একই hash হওয়ার কথা নয়।" : "Two different documents should not produce the same hash in practice."}</span>
           </div>
         </div>
+        <div className="attack-note">
+          <strong>{isBn ? "What if?" : "What if?"}</strong>
+          <p>
+            {isBn
+              ? "যদি attacker loan amount 500,000 থেকে 900,000 করে দেয়, hash সঙ্গে সঙ্গে বদলে যাবে এবং digital wax seal ভেঙে যাবে।"
+              : "If an attacker changes the loan amount from 500,000 to 900,000, the hash changes instantly and the digital wax seal breaks."}
+          </p>
+        </div>
         <p className="identity-transition">{isBn ? `Original আর tiny change ${changedVsOriginal} position-এ ভিন্ন। এখন আমরা জানি document বদলেছে কি না। কিন্তু approve করেছিল কে?` : `Original vs tiny change differs in ${changedVsOriginal} positions. We now know if the document has changed. But how do we prove who approved it?`}</p>
       </div>
     </details>
@@ -280,6 +288,14 @@ export function SigningLab({ lang }) {
             <strong>Typical algorithms</strong>
             <span>{isBn ? "বাস্তব system-এ policy আর infrastructure অনুযায়ী RSA বা ECDSA ব্যবহৃত হয়।" : "Real systems often use RSA or ECDSA, depending on policy and infrastructure."}</span>
           </div>
+        </div>
+        <div className="attack-note">
+          <strong>{isBn ? "What if?" : "What if?"}</strong>
+          <p>
+            {isBn
+              ? "যদি কেউ Rahim-এর private key পেয়ে যায়, PIN, HSM, device protection, আর revocation-ই ক্ষতি থামানোর শেষ লাইন।"
+              : "If someone gets Rahim's private key, PINs, HSMs, device controls, and revocation become the last line of defense."}
+          </p>
         </div>
         <p className="identity-transition">{isBn ? "Signature তৈরি হয়েছে। এখন যে কেউ দেখে নিতে পারে এটি valid কি না।" : "The signature is created. Now anyone can check whether it is valid."}</p>
       </div>
@@ -490,6 +506,14 @@ export function TrustLab({ lang }) {
             <strong>OCSP vs CRL</strong>
             <span>{isBn ? "OCSP live status জিজ্ঞেস করে। CRL সময় সময় revocation list বিতরণ করে।" : "OCSP asks for live status. CRL distributes revocation lists periodically."}</span>
           </div>
+        </div>
+        <div className="attack-note">
+          <strong>{isBn ? "What if?" : "What if?"}</strong>
+          <p>
+            {isBn
+              ? "Certificate expire হলে বা revoke হলে chain trust আর timestamp policy decide করে পুরনো signature টিকবে কি না।"
+              : "If the certificate expires or gets revoked, chain validation and timestamp policy decide whether an older signature still stands."}
+          </p>
         </div>
         <div className="ocsp-panel">
           <label htmlFor="ocsp-status">{isBn ? "Simulation target" : "Simulation target"}</label>

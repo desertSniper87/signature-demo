@@ -127,15 +127,16 @@ export function HashingScene({ lang }) {
           <div className="pdf-sheet pdf-sheet--compact">
             <div className="pdf-lines" />
             <div className="pdf-lines short" />
-            <div className="pdf-seal">Amount: 10,000</div>
+            <div className="pdf-seal">Amount: 500,000</div>
           </div>
+          <span className="analogy-pill">{isBn ? "Digital Wax Seal" : "Digital Wax Seal"}</span>
           <strong>{isBn ? "এবার document-টিকেই দেখা যাক।" : "Now let&apos;s look at the document itself."}</strong>
         </div>
         <div className="hash-panel">
           <div className="pdf-sheet pdf-sheet--compact pdf-sheet--changed">
             <div className="pdf-lines" />
             <div className="pdf-lines short" />
-            <div className="pdf-seal pdf-seal--danger">Amount: 100,000</div>
+            <div className="pdf-seal pdf-seal--danger">Amount: 900,000</div>
           </div>
           <strong>{isBn ? "একটি ছোট পরিবর্তনও পুরো অর্থ বদলে দিতে পারে।" : "Even a tiny change can completely alter meaning."}</strong>
         </div>
@@ -191,11 +192,11 @@ export function SigningScene({ lang }) {
       <div className="signing-journey">
         <div className="sign-panel">
           <div className="certificate-card">
-            <span className="eyebrow">Verified identity</span>
-            <strong>CN=Rahim Uddin</strong>
-            <span>Certificate + public key</span>
+            <span className="eyebrow">{isBn ? "অনুমোদনকারীর পরিচয়" : "Approver identity"}</span>
+            <strong>CN=Ayesha Khan</strong>
+            <span>{isBn ? "Manager certificate + public key" : "Manager certificate + public key"}</span>
           </div>
-          <span>{isBn ? "এখন আমাদের কাছে verified identity আছে।" : "We now have a verified identity."}</span>
+          <span>{isBn ? "এখন approver-এর verified identity উপস্থিত।" : "We now have the approver's verified identity."}</span>
         </div>
         <div className="sign-panel">
           <div className="hash-box hash-box--blue">SHA-256: 9c4e...61bf</div>
@@ -208,6 +209,7 @@ export function SigningScene({ lang }) {
               <strong>HSM / Smart Card / Secure vault</strong>
             </div>
           </div>
+          <span className="analogy-pill">{isBn ? "Personal Stamp & Vault" : "Personal Stamp & Vault"}</span>
           <span>{isBn ? "শুধু owner-ই private key নিয়ন্ত্রণ করে।" : "Only the owner controls the private key."}</span>
         </div>
         <div className="sign-panel">
@@ -240,7 +242,9 @@ export function SigningScene({ lang }) {
   );
 }
 
-export function PackagingScene() {
+export function PackagingScene({ lang }) {
+  const isBn = lang === "bn";
+
   return (
     <div className="scene-stack">
       <div className="scene-stage-labels">
@@ -252,6 +256,12 @@ export function PackagingScene() {
         <div className="package-item">Signature</div>
         <div className="package-item">Certificate</div>
         <div className="package-item is-wide">CMS / PKCS#7 Bundle</div>
+      </div>
+      <div className="signing-constraint">
+        <span className="analogy-pill">Digital Envelope</span>
+        <div className="hash-box hash-box--blue">
+          {isBn ? "Proof file-এর সাথে safe bundle হয়ে travel করে" : "Proof travels with the file inside one safe bundle"}
+        </div>
       </div>
     </div>
   );
@@ -280,7 +290,7 @@ export function VerificationScene({ lang }) {
           <div className="pdf-sheet pdf-sheet--compact">
             <div className="pdf-lines" />
             <div className="pdf-lines short" />
-            <div className="pdf-seal">Signed by: Rahim Uddin</div>
+            <div className="pdf-seal">Signed by: Ayesha Khan</div>
           </div>
           <strong>{isBn ? "Signature দেখা যাচ্ছে। কিন্তু এটি কি valid?" : "The signature is visible. But is it valid?"}</strong>
         </div>
@@ -374,13 +384,14 @@ export function TrustScene({ lang }) {
         </div>
         <div className="trust-panel">
           <div className="root-anchor">
-            <div className="chain-node">Root Trust Anchor</div>
+            <div className="chain-node">Bangladesh CCA Root</div>
             <div className="trust-store-list">
               <span>OS trust store</span>
               <span>Browser trust store</span>
               <span>System policy</span>
             </div>
           </div>
+          <span className="analogy-pill">{isBn ? "Passport Hierarchy" : "Passport Hierarchy"}</span>
           <strong>{isBn ? "Root authority-কে আপনার system trust করে।" : "Root authorities are trusted by your system."}</strong>
         </div>
         <div className="trust-panel">
@@ -414,7 +425,9 @@ export function TrustScene({ lang }) {
   );
 }
 
-export function UseCasesScene() {
+export function UseCasesScene({ lang }) {
+  const isBn = lang === "bn";
+
   return (
     <div className="scene-stack">
       <div className="scene-stage-labels">
@@ -422,12 +435,12 @@ export function UseCasesScene() {
         <span>Workflow</span>
       </div>
       <div className="use-cases-scene">
-        <div>Banking</div>
-        <div>eKYC</div>
+        <div>{isBn ? "Bank eKYC" : "Bank eKYC"}</div>
+        <div>e-GP</div>
         <div>Contracts</div>
-        <div>Government</div>
-        <div>Procurement</div>
-        <div>Remote Approval</div>
+        <div>Khatian</div>
+        <div>{isBn ? "সরকারি অনুমোদন" : "Gov approvals"}</div>
+        <div>{isBn ? "Remote approval" : "Remote approval"}</div>
       </div>
     </div>
   );

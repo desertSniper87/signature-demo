@@ -129,7 +129,7 @@ function App() {
                 <span key={item}>{item}</span>
               ))}
             </div>
-            <div className="hook-warning">Tamper risk</div>
+            <div className="hook-warning">{copy.hookWarning}</div>
             <div className="hook-beam" />
           </div>
         </div>
@@ -197,6 +197,9 @@ function App() {
               <p className="eyebrow">{copy.currentStage}</p>
               <h2>{steps[activeStep].stageTitle}</h2>
               <p className="scene-question">{steps[activeStep].question}</p>
+              {steps[activeStep].scenePrompt ? (
+                <p className="scene-prompt">{steps[activeStep].scenePrompt}</p>
+              ) : null}
               <p>{steps[activeStep].intro}</p>
               <p className="scene-plain">{steps[activeStep].plain}</p>
               <div className="progress-list">
@@ -247,7 +250,7 @@ function App() {
               </ul>
               {step.bridge ? (
                 <div className="step-bridge">
-                  <span className="eyebrow">Bridge</span>
+                  <span className="eyebrow">{copy.bridgeLabel}</span>
                   <p>{step.bridge}</p>
                 </div>
               ) : null}

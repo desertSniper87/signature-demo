@@ -605,6 +605,38 @@ textarea {
   gap: 14px;
 }
 
+.scene-prompt,
+.attack-note {
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: rgba(142, 227, 255, 0.06);
+}
+
+.scene-prompt {
+  color: var(--text);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+
+.attack-note {
+  display: grid;
+  gap: 8px;
+}
+
+.attack-note strong {
+  color: var(--accent-3);
+  font-family: "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.attack-note p {
+  margin: 0;
+  color: var(--text);
+}
+
 .hash-output code,
 .signature-output code,
 .stack-card code,
@@ -988,6 +1020,19 @@ textarea {
   background: rgba(255, 255, 255, 0.03);
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.78rem;
+}
+
+.analogy-pill {
+  width: fit-content;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(142, 227, 255, 0.28);
+  background: rgba(142, 227, 255, 0.08);
+  color: var(--accent);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .signing-constraint {
