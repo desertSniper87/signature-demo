@@ -21,8 +21,9 @@ export function HierarchyScene({ step, nodes }) {
         ScrollTrigger.create({
           trigger: container,
           start: "top top",
-          end: "+=150%",
+          end: "bottom bottom",
           pin: visual,
+          pinSpacing: false,
           scrub: true,
         }),
       );

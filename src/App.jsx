@@ -34,9 +34,9 @@ function App() {
   }, [lang]);
 
   return (
-    <div className="app-shell cinematic-body" id="story">
+    <div className="cinematic-body" id="story">
       {/* Language Switcher fixed at top right if needed, or inside Hero */}
-      <div className="fixed top-4 right-4 z-50 lang-switcher">
+      <div className="lang-switcher lang-switcher-fixed">
           {LANGUAGES.map((option) => (
             <button
               key={option.code}
@@ -58,9 +58,7 @@ function App() {
         visualContainer={<IdentityScene lang={lang} />} 
       />
 
-      {/* 3. STICKY TRANSFORM - Document -> Hashing -> Signing (Steps 1, 2, 3) 
-          Wait, I built StickyTransformScene to take 2 steps originally, let's pass all 3!
-      */}
+      {/* 3. STICKY TRANSFORM - Document -> Hashing -> Signing (Steps 1, 2, 3) */}}
       <StickyTransformScene 
         steps={[steps[1], steps[2], steps[3]]} 
         copy={copy} 
@@ -77,14 +75,7 @@ function App() {
         visualContainer={<PackagingScene lang={lang} />} 
       />
 
-      {/* 5. COMPARISON - Verification (Step 5) 
-          Wait, the VerificationScene already has the UI for valid vs invalid? 
-          Let's pass the whole VerificationScene to the visual container. 
-          The VerificationScene handles its own internal layout.
-          If I built ComparisonScene strictly for two sided, maybe I can just use SplitScene or just pass VerificationScene.
-          Let's use SplitScene for now to wrap Verification if the inner component is complex, 
-          or pass the whole VerificationScene to Comparison.
-      */}
+      {/* 5. SPLIT - Verification (Step 5) */}
       <SplitScene 
         step={steps[5]} 
         visualContainer={<VerificationScene lang={lang} />} 

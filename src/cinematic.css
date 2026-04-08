@@ -1,6 +1,13 @@
 /* --- Cinematic Scrollytelling Styles --- */
 
 /* 1. Hero / Full Bleed */
+.lang-switcher-fixed {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 50;
+}
+
 .hero-scene {
   min-height: 100svh;
   display: flex;
@@ -91,11 +98,13 @@
 
 /* 3. Sticky Transform Scene (The Core) */
 .sticky-scene-section {
-  position: relative;
-  min-height: 400svh; /* Gives enough scroll room for hashing + signing */
+  display: grid;
+  grid-template-columns: 1fr;
 }
 
 .sticky-visual-container {
+  grid-column: 1;
+  grid-row: 1;
   height: 100svh;
   width: 100%;
   display: flex;
@@ -106,12 +115,13 @@
 }
 
 .scrolling-text-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
+  grid-column: 1;
+  grid-row: 1;
+  position: relative; /* Restores normal flow height bounds for the section */
   width: min(34vw, 520px);
   padding-left: 5vw;
   z-index: 2;
+  pointer-events: none; /* Let clicks pass to interactive visual if needed */
 }
 
 .section-trigger {

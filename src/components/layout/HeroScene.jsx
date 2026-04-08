@@ -3,32 +3,27 @@ import { gsap, ScrollTrigger } from "../../utils/gsap";
 
 export function HeroScene({ copy }) {
   const containerRef = useRef(null);
-  
+
   useLayoutEffect(() => {
     const container = containerRef.current;
-    if (!container) {
-      return undefined;
-    }
+    if (!container) return undefined;
 
     const heroDocument = container.querySelector(".hero-document");
     const headlines = container.querySelectorAll(".hero-headline");
     const disposables = [];
 
     if (heroDocument) {
-      const pinTween = gsap.to(heroDocument, {
-        scale: 0.8,
-        y: 50,
-        opacity: 0.5,
-        scrollTrigger: {
-          trigger: container,
-          start: "top top",
-          end: "+=100%",
-          pin: true,
-          scrub: true,
-        },
+      // Separate pin from animation — GSAP cannot do both on same scrollTrigger
+      const pin = ScrollTrigger.create({
+        trigger: container,
+        start: "top top",
+        end: "+=80%",
+        pin: container,
+        pinSpacing: true,
       });
-      disposables.push(pinTween);
+      disposables.push(pin);
 
+      // Ambient float (independent of scroll)
       const floatTween = gsap.to(heroDocument, {
         y: -15,
         rotation: 2,
@@ -40,41 +35,39 @@ export function HeroScene({ copy }) {
       disposables.push(floatTween);
     }
 
+    // Staggered fade-in for headlines on page load
     if (headlines.length) {
-      disposables.push(
-        gsap.from(headlines, {
-          opacity: 0,
-          y: 30,
-          duration: 1.5,
-          stagger: 0.3,
-          delay: 0.2,
-          ease: "power3.out",
-        }),
-      );
+      gsap.set(headlines, { opacity: 0, y: 28 });
+      const fadeIn = gsap.to(headlines, {
+        opacity: 1,
+        y: 0,
+        duration: 1.2,
+        stagger: 0.22,
+        delay: 0.15,
+        ease: "power3.out",
+      });
+      disposables.push(fadeIn);
     }
 
-    return () => {
-      disposables.forEach((item) => item?.kill?.());
-    };
+    return () => disposables.forEach((item) => item?.kill?.());
   }, []);
 
   return (
     <section className="hero-scene" ref={containerRef}>
       <div className="hero-content">
         <div className="hero-document">
-           {/* Visual anchor for the hook */}
-           <div className="pdf-lines" />
-           <div className="pdf-lines short" />
-           <div className="hook-amounts">
-             <span className="hook-amount hook-amount--original">10,000 BDT</span>
-             <span className="hook-amount hook-amount--changed">100,000 BDT</span>
-           </div>
+          <div className="pdf-lines" />
+          <div className="pdf-lines short" />
+          <div className="hook-amounts">
+            <span className="hook-amount hook-amount--original">10,000 BDT</span>
+            <span className="hook-amount hook-amount--changed">100,000 BDT</span>
+          </div>
         </div>
-        
+
         <div className="hero-text-overlay">
-            <h1 className="hero-headline">{copy.hookTitleTop}</h1>
-            <h2 className="hero-headline">{copy.hookTitleBottom}</h2>
-            <p className="hero-headline">{copy.hookBody}</p>
+          <h1 className="hero-headline">{copy.hookTitleTop}</h1>
+          <h2 className="hero-headline">{copy.hookTitleBottom}</h2>
+          <p className="hero-headline">{copy.hookBody}</p>
         </div>
       </div>
     </section>

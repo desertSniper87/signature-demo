@@ -21,6 +21,8 @@ export function SplitScene({ step, visualContainer }) {
           start: "top top",
           end: "bottom bottom",
           pin: visual,
+          pinSpacing: false,
+          scrub: true,
         }),
       );
     }

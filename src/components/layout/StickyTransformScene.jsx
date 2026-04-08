@@ -3,16 +3,14 @@ import { gsap, ScrollTrigger } from "../../utils/gsap";
 
 export function StickyTransformScene({ steps, copy, visualComponents }) {
   const containerRef = useRef(null);
-  
+
   const docStep = steps[0];
   const hashStep = steps[1];
   const signStep = steps[2];
 
   useLayoutEffect(() => {
     const container = containerRef.current;
-    if (!container) {
-      return undefined;
-    }
+    if (!container) return undefined;
 
     const visualContainer = container.querySelector(".sticky-visual-container");
     const textBlocks = container.querySelectorAll(".floating-text-block");
@@ -21,6 +19,11 @@ export function StickyTransformScene({ steps, copy, visualComponents }) {
     const visualSign = container.querySelector(".visual-sign");
     const disposables = [];
 
+    // Set initial state — only doc visible
+    gsap.set(visualHash, { opacity: 0 });
+    gsap.set(visualSign, { opacity: 0 });
+
+    // Pin the visual container for the entire scroll duration of this section
     if (visualContainer) {
       disposables.push(
         ScrollTrigger.create({
@@ -28,67 +31,83 @@ export function StickyTransformScene({ steps, copy, visualComponents }) {
           start: "top top",
           end: "bottom bottom",
           pin: visualContainer,
-          scrub: true,
+          pinSpacing: false,
         }),
       );
     }
 
+    // Fade in each floating text block as it enters viewport
     textBlocks.forEach((block) => {
+      gsap.set(block, { opacity: 0.15, y: 40 });
       disposables.push(
-        gsap.fromTo(
-          block,
-          { opacity: 0.2, y: 50 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1,
-            scrollTrigger: {
-              trigger: block,
-              start: "top 80%",
-              end: "top 40%",
-              scrub: true,
-            },
+        gsap.to(block, {
+          opacity: 1,
+          y: 0,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: block,
+            start: "top 78%",
+            end: "top 42%",
+            scrub: 1.2,
           },
-        ),
+        }),
       );
     });
 
+    // Visual transformation timeline scrubbed against the full section scroll
     if (visualDoc && visualHash && visualSign) {
-      const timeline = gsap.timeline({
+      // Doc → Hash transition happens during the hash section (33%-55% of total scroll)
+      const hashTimeline = gsap.timeline({
         scrollTrigger: {
           trigger: container,
-          start: "10% top",
-          end: "90% bottom",
+          start: "33% top",
+          end: "55% top",
           scrub: true,
         },
       });
+      hashTimeline
+        .to(visualDoc, { opacity: 0, scale: 0.88, duration: 1 })
+        .fromTo(visualHash, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 1 }, "<");
 
-      timeline
-        .to(visualDoc, { opacity: 0, scale: 0.8, duration: 1 })
-        .fromTo(visualHash, { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 1 }, "<")
-        .to(visualHash, { opacity: 0, duration: 1 }, "+=0.5")
-        .fromTo(visualSign, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1 }, "<");
+      // Hash → Sign transition happens during the sign section (60%-82% of total scroll)
+      const signTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: container,
+          start: "62% top",
+          end: "82% top",
+          scrub: true,
+        },
+      });
+      signTimeline
+        .to(visualHash, { opacity: 0, duration: 1 })
+        .fromTo(visualSign, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1 }, "<");
 
-      disposables.push(timeline);
+      disposables.push(hashTimeline, signTimeline);
     }
 
-    return () => {
-      disposables.forEach((item) => item?.kill?.());
-    };
+    return () => disposables.forEach((item) => item?.kill?.());
   }, []);
 
   return (
     <section className="sticky-scene-section" ref={containerRef}>
+      {/* Visual panel — gets pinned by GSAP */}
       <div className="sticky-visual-container">
         <div className="visual-anchor">
-            <div className="visual-component visual-doc absolute-centered">{visualComponents.doc}</div>
-            <div className="visual-component visual-hash absolute-centered" style={{ opacity: 0 }}>{visualComponents.hash}</div>
-            <div className="visual-component visual-sign absolute-centered" style={{ opacity: 0 }}>{visualComponents.sign}</div>
+          <div className="visual-component visual-doc absolute-centered">
+            {visualComponents.doc}
+          </div>
+          <div className="visual-component visual-hash absolute-centered">
+            {visualComponents.hash}
+          </div>
+          <div className="visual-component visual-sign absolute-centered">
+            {visualComponents.sign}
+          </div>
         </div>
       </div>
-      
-      <div className="scrolling-text-overlay">
-        
+
+      {/* Text overlay — flows naturally in document flow alongside the pinned visual */}
+      <div className="scrolling-text-overlay" aria-hidden="false">
+
         <div className="section-trigger">
           <div className="floating-text-block">
             <p className="eyebrow">{docStep.label} / {docStep.kicker}</p>
