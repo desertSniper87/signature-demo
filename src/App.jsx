@@ -1,0 +1,1021 @@
+import { useEffect, useLayoutEffect, useRef, useState, startTransition } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const INITIAL_HASH_TEXT = "Loan Agreement\nBorrower: Rahim Uddin\nAmount: 500000 BDT";
+const VERIFY_SOURCE_TEXT = "Board Resolution\nApproved by: Ayesha Khan\nDate: 08 Apr 2026";
+
+const STEPS = [
+  {
+    id: "identity",
+    label: "01",
+    kicker: "Identity",
+    title: "তুমি কে, সেটা না জেনে trust শুরু হয় না।",
+    intro:
+      "মানুষ থেকে digital identity. NID, eKYC, certificate issuance, certifying authority. এখান থেকেই cryptographic trust-এর জন্ম।",
+    stageTitle: "Human to Certificate",
+    summary: [
+      "Identity comes first.",
+      "বাংলাদেশি PKI context-এ certificate usually ties a real person or organization to a key pair.",
+    ],
+  },
+  {
+    id: "document",
+    label: "02",
+    kicker: "Document",
+    title: "নথি এখনো plain. কিন্তু এটি trust চায়।",
+    intro:
+      "PDF, contract, consent form, loan approval, procurement note. Document exists. But authenticity এখনও প্রমাণিত হয়নি।",
+    stageTitle: "A document appears",
+    summary: [
+      "A document can move fast and still remain untrusted.",
+      "Signature turns content into a claim backed by identity.",
+    ],
+  },
+  {
+    id: "hashing",
+    label: "03",
+    kicker: "Hashing",
+    title: "আমরা পুরো document-এ সই দিই না। আমরা তার fingerprint-এ সই দিই।",
+    intro:
+      "Document breaks into bytes, bytes collapse into a hash. এক অক্ষর বদলালেই fingerprint পুরো বদলে যায়। এখানেই most users first get the concept.",
+    stageTitle: "Document to fingerprint",
+    summary: [
+      "Hash is a one-way fingerprint of data.",
+      "Tiny content change. Completely different output.",
+    ],
+  },
+  {
+    id: "signing",
+    label: "04",
+    kicker: "Signing",
+    title: "Private key সেই fingerprint-কে seal করে।",
+    intro:
+      "Smart card, HSM, mobile signing, cloud signing. Mechanism may change. Principle stays the same: only the holder can create the signature.",
+    stageTitle: "Private key magic",
+    summary: [
+      "Signer identity and private key meet here.",
+      "This is the moment where authorship becomes cryptographic proof.",
+    ],
+  },
+  {
+    id: "packaging",
+    label: "05",
+    kicker: "Packaging",
+    title: "Document, signature, certificate. সবকিছু verify করার মতো করে bundled হয়।",
+    intro:
+      "CMS / PKCS#7 style packaging keeps the signature portable. Verifier শুধু file না, trust context-ও পেয়ে যায়।",
+    stageTitle: "Everything gets bundled",
+    summary: [
+      "Verification data travels with the document.",
+      "Portable trust matters when files leave your own system.",
+    ],
+  },
+  {
+    id: "verification",
+    label: "06",
+    kicker: "Verification",
+    title: "দলিল বদলালে signature টিকে না।",
+    intro:
+      "Verifier extracts the content again, recomputes the hash, checks the signature with the public key, and decides whether trust still holds.",
+    stageTitle: "Compare and decide",
+    summary: [
+      "Recompute. Compare. Match or fail.",
+      "Tamper evidence is one of the strongest parts of digital signing.",
+    ],
+  },
+  {
+    id: "trust",
+    label: "07",
+    kicker: "Trust Chain",
+    title: "Trust জাদু নয়। এটি একটি chain.",
+    intro:
+      "Subscriber certificate, issuing CA, intermediate trust, root trust, revocation status. এই chain explain না করলে signature শুধু magic trick মনে হয়।",
+    stageTitle: "Trust chain",
+    summary: [
+      "Trust flows upward through certificate hierarchy.",
+      "OCSP and revocation checks keep trust alive after issuance.",
+    ],
+  },
+  {
+    id: "use-cases",
+    label: "08",
+    kicker: "Use Cases",
+    title: "শেষে crypto নয়, workflow-টাই জেতে।",
+    intro:
+      "Bank forms, eKYC, contracts, procurement, government approvals. Digital signature succeeds when it removes friction without weakening proof.",
+    stageTitle: "Real world",
+    summary: [
+      "Less courier. Less ambiguity. Better accountability.",
+      "Trust becomes operational, not ceremonial.",
+    ],
+  },
+];
+
+function App() {
+  const rootRef = useRef(null);
+  const sceneRef = useRef(null);
+  const stepRefs = useRef([]);
+  const [activeStep, setActiveStep] = useState(0);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".hero-copy > *",
+        { opacity: 0, y: 48 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1,
+          stagger: 0.12,
+          ease: "power3.out",
+        },
+      );
+
+      gsap.utils.toArray(".story-step").forEach((step) => {
+        gsap.fromTo(
+          step,
+          { opacity: 0, y: 72 },
+          {
+            opacity: 1,
+            y: 0,
+            ease: "power3.out",
+            duration: 0.8,
+            scrollTrigger: {
+              trigger: step,
+              start: "top 82%",
+            },
+          },
+        );
+      });
+
+      gsap.fromTo(
+        ".closing-card",
+        { opacity: 0, y: 40 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".closing-card",
+            start: "top 80%",
+          },
+        },
+      );
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    const nodes = stepRefs.current.filter(Boolean);
+    if (!nodes.length) {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+        if (!visible) {
+          return;
+        }
+
+        const index = Number(visible.target.dataset.index);
+        startTransition(() => {
+          setActiveStep(index);
+        });
+      },
+      {
+        threshold: [0.35, 0.55, 0.75],
+        rootMargin: "-12% 0px -24% 0px",
+      },
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!sceneRef.current) {
+      return;
+    }
+
+    gsap.fromTo(
+      sceneRef.current,
+      { opacity: 0.45, y: 18, scale: 0.985 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power2.out" },
+    );
+  }, [activeStep]);
+
+  return (
+    <div className="app-shell" ref={rootRef}>
+      <header className="hero-block">
+        <div className="hero-copy">
+          <p className="eyebrow">Bangla Scrollytelling / Digital Signature</p>
+          <h1>
+            Identity থেকে trust.
+            <br />
+            Scroll করে দেখুন, কীভাবে একটি document বিশ্বাসযোগ্য হয়।
+          </h1>
+          <p className="hero-text">
+            এটি একটি journey: identity, hashing, signing, packaging, verification,
+            trust chain, revocation, and real-world use. Casual reader-এর জন্য
+            story. Technical reader-এর জন্য expandable crypto depth.
+          </p>
+          <div className="hero-links">
+            <a href="#story">Journey শুরু করুন</a>
+            <a href="#playground">Playground-এ যান</a>
+          </div>
+        </div>
+
+        <div className="hero-panel">
+          <div className="hero-badges">
+            <span>NID / eKYC</span>
+            <span>SHA-256</span>
+            <span>PKCS#7</span>
+            <span>OCSP</span>
+            <span>HSM</span>
+          </div>
+          <div className="hero-metrics">
+            <article>
+              <strong>01</strong>
+              <p>Identity precedes signature.</p>
+            </article>
+            <article>
+              <strong>02</strong>
+              <p>Hash turns content into fingerprint.</p>
+            </article>
+            <article>
+              <strong>03</strong>
+              <p>Trust survives only if verification does.</p>
+            </article>
+          </div>
+        </div>
+      </header>
+
+      <main className="story-shell" id="story">
+        <aside className="scene-column">
+          <div className="scene-sticky">
+            <div className="scene-frame" ref={sceneRef}>
+              <Scene step={STEPS[activeStep]} />
+            </div>
+            <div className="scene-meta">
+              <p className="eyebrow">Current Stage</p>
+              <h2>{STEPS[activeStep].stageTitle}</h2>
+              <p>{STEPS[activeStep].intro}</p>
+              <div className="progress-list">
+                {STEPS.map((step, index) => (
+                  <button
+                    key={step.id}
+                    className={index === activeStep ? "progress-item is-active" : "progress-item"}
+                    type="button"
+                    onClick={() => {
+                      stepRefs.current[index]?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
+                    }}
+                  >
+                    <span>{step.label}</span>
+                    <span>{step.kicker}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <section className="steps-column">
+          {STEPS.map((step, index) => (
+            <article
+              key={step.id}
+              className={index === activeStep ? "story-step is-active" : "story-step"}
+              data-index={index}
+              ref={(node) => {
+                stepRefs.current[index] = node;
+              }}
+            >
+              <div className="step-header">
+                <p className="eyebrow">
+                  {step.label} / {step.kicker}
+                </p>
+                <h3>{step.title}</h3>
+              </div>
+              <p className="step-intro">{step.intro}</p>
+              <ul className="step-summary">
+                {step.summary.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <DeepDive stepId={step.id} />
+            </article>
+          ))}
+        </section>
+      </main>
+
+      <section className="playground-section" id="playground">
+        <div className="section-heading">
+          <p className="eyebrow">End-to-End Playground</p>
+          <h2>নিজে করে দেখুন: hash → sign → verify → status check</h2>
+          <p>
+            এটি production signer নয়, browser-based educational simulator. কিন্তু
+            concept flow বাস্তবের কাছাকাছি।
+          </p>
+        </div>
+        <EndToEndPlayground />
+      </section>
+
+      <section className="closing-card">
+        <p className="eyebrow">Why This Matters</p>
+        <h2>শেষ পর্যন্ত digital signature crypto feature নয়. এটি trust infrastructure.</h2>
+        <p>
+          যখন identity, signature, certificate, chain, and revocation together
+          work, তখন document শুধু signed হয় না, it becomes defensible.
+        </p>
+        <div className="closing-links">
+          <a href="https://cca.gov.bd" target="_blank" rel="noreferrer">
+            Bangladesh CCA
+          </a>
+          <a href="#story">Back to journey</a>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function DeepDive({ stepId }) {
+  if (stepId === "identity") {
+    return (
+      <details className="deep-dive">
+        <summary>ভেতরের স্তর দেখুন</summary>
+        <div className="deep-dive-body">
+          <p>
+            বাংলাদেশি PKI গল্পে identity usually starts with a verified person or
+            organization. That may involve NID, eKYC, organizational vetting,
+            and certificate issuance under a certifying authority.
+          </p>
+          <div className="info-grid">
+            <div>
+              <strong>Identity Inputs</strong>
+              <span>NID / passport / trade license / organizational proof</span>
+            </div>
+            <div>
+              <strong>Issuance</strong>
+              <span>CA binds identity to public key material</span>
+            </div>
+            <div>
+              <strong>Result</strong>
+              <span>A certificate that others can trust and inspect</span>
+            </div>
+          </div>
+          <a className="deep-link" href="https://cca.gov.bd" target="_blank" rel="noreferrer">
+            Official Bangladesh CCA →
+          </a>
+        </div>
+      </details>
+    );
+  }
+
+  if (stepId === "document") {
+    return (
+      <details className="deep-dive">
+        <summary>কেন plain document যথেষ্ট নয়</summary>
+        <div className="deep-dive-body">
+          <div className="document-card">
+            <span className="doc-line">Document: Board Approval.pdf</span>
+            <span className="doc-line">Status: content exists</span>
+            <span className="doc-line doc-line--warn">Status: authenticity not proven</span>
+          </div>
+          <p>
+            A document can be readable, shareable, and even approved in conversation,
+            while still lacking cryptographic proof of origin and integrity.
+          </p>
+        </div>
+      </details>
+    );
+  }
+
+  if (stepId === "hashing") {
+    return <HashLab />;
+  }
+
+  if (stepId === "signing") {
+    return <SigningLab />;
+  }
+
+  if (stepId === "packaging") {
+    return (
+      <details className="deep-dive">
+        <summary>CMS / PKCS#7 bundle inspect করুন</summary>
+        <div className="deep-dive-body">
+          <div className="package-stack">
+            <div>Document bytes</div>
+            <div>Signature value</div>
+            <div>Signer certificate</div>
+            <div>Chain / metadata</div>
+          </div>
+          <p>
+            Packaging means the verifier does not need to guess which certificate
+            or metadata belongs with the signature. Trust material travels with the file.
+          </p>
+        </div>
+      </details>
+    );
+  }
+
+  if (stepId === "verification") {
+    return <VerificationLab />;
+  }
+
+  if (stepId === "trust") {
+    return <TrustLab />;
+  }
+
+  return (
+    <details className="deep-dive">
+      <summary>বাস্তব workflow map</summary>
+      <div className="deep-dive-body">
+        <div className="use-case-rail">
+          <span>Banking forms</span>
+          <span>eKYC consent</span>
+          <span>Contracts</span>
+          <span>Government approvals</span>
+          <span>ADSS / CSC / HSM flows</span>
+        </div>
+        <div className="chain-rail">
+          <span>User / Portal</span>
+          <span>CSC / ADSS</span>
+          <span>HSM Signer</span>
+          <span>OCSP / Verifier</span>
+        </div>
+        <p>
+          In real deployments, the crypto matters because it removes business ambiguity.
+          Less courier, less paper routing, better proof, cleaner audit.
+        </p>
+      </div>
+    </details>
+  );
+}
+
+function Scene({ step }) {
+  return (
+    <div className={`scene scene--${step.id}`}>
+      {step.id === "identity" && <IdentityScene />}
+      {step.id === "document" && <DocumentScene />}
+      {step.id === "hashing" && <HashingScene />}
+      {step.id === "signing" && <SigningScene />}
+      {step.id === "packaging" && <PackagingScene />}
+      {step.id === "verification" && <VerificationScene />}
+      {step.id === "trust" && <TrustScene />}
+      {step.id === "use-cases" && <UseCasesScene />}
+    </div>
+  );
+}
+
+function IdentityScene() {
+  return (
+    <div className="scene-layout">
+      <div className="avatar-node">
+        <div className="avatar-head" />
+        <div className="avatar-body" />
+      </div>
+      <div className="scene-arrow">→</div>
+      <div className="certificate-card">
+        <span className="eyebrow">Certificate</span>
+        <strong>CN=Rahim Uddin</strong>
+        <span>Issuer: Trusted CA</span>
+        <span>Key Usage: Digital Signature</span>
+      </div>
+    </div>
+  );
+}
+
+function DocumentScene() {
+  return (
+    <div className="scene-layout scene-layout--column">
+      <div className="pdf-sheet">
+        <span className="eyebrow">PDF</span>
+        <div className="pdf-lines" />
+        <div className="pdf-lines short" />
+        <div className="pdf-lines" />
+        <div className="pdf-seal pdf-seal--ghost">Trust needed</div>
+      </div>
+    </div>
+  );
+}
+
+function HashingScene() {
+  return (
+    <div className="scene-layout scene-layout--column">
+      <div className="pdf-sheet pdf-sheet--compact">
+        <div className="pdf-lines" />
+        <div className="pdf-lines short" />
+      </div>
+      <div className="bit-cloud">
+        <span>0</span>
+        <span>1</span>
+        <span>0</span>
+        <span>1</span>
+        <span>1</span>
+        <span>0</span>
+      </div>
+      <div className="hash-box">SHA-256: 9c4e...61bf</div>
+    </div>
+  );
+}
+
+function SigningScene() {
+  return (
+    <div className="scene-layout scene-layout--column">
+      <div className="hash-box">Hash</div>
+      <div className="scene-arrow scene-arrow--down">↓</div>
+      <div className="key-device">
+        <span>Private Key</span>
+        <strong>HSM / Smart Card / Mobile</strong>
+      </div>
+      <div className="signature-seal">Signature Created</div>
+    </div>
+  );
+}
+
+function PackagingScene() {
+  return (
+    <div className="package-scene">
+      <div className="package-item">Document</div>
+      <div className="package-item">Signature</div>
+      <div className="package-item">Certificate</div>
+      <div className="package-item is-wide">CMS / PKCS#7 Bundle</div>
+    </div>
+  );
+}
+
+function VerificationScene() {
+  return (
+    <div className="scene-layout scene-layout--column">
+      <div className="verify-grid">
+        <div className="verify-card">
+          <span>Hash from document</span>
+          <strong>9c4e...61bf</strong>
+        </div>
+        <div className="verify-card">
+          <span>Hash from signature</span>
+          <strong>9c4e...61bf</strong>
+        </div>
+      </div>
+      <div className="match-pill">MATCH</div>
+    </div>
+  );
+}
+
+function TrustScene() {
+  return (
+    <div className="chain-scene">
+      <div className="chain-node">Signer Cert</div>
+      <div className="chain-link" />
+      <div className="chain-node">Issuing CA</div>
+      <div className="chain-link" />
+      <div className="chain-node">Root Trust</div>
+      <div className="ocsp-badge">OCSP: GOOD</div>
+    </div>
+  );
+}
+
+function UseCasesScene() {
+  return (
+    <div className="use-cases-scene">
+      <div>Banking</div>
+      <div>eKYC</div>
+      <div>Contracts</div>
+      <div>Government</div>
+      <div>Procurement</div>
+      <div>Remote Approval</div>
+    </div>
+  );
+}
+
+function HashLab() {
+  const [text, setText] = useState(INITIAL_HASH_TEXT);
+  const [hashHex, setHashHex] = useState("");
+  const [baselineHash, setBaselineHash] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    digestText(INITIAL_HASH_TEXT).then((value) => {
+      if (active) {
+        setBaselineHash(value);
+      }
+    });
+
+    digestText(text).then((value) => {
+      if (active) {
+        setHashHex(value);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [text]);
+
+  const diffCount = countDiff(baselineHash, hashHex);
+
+  return (
+    <details className="deep-dive" open>
+      <summary>Hash demo: এক অক্ষর বদলান</summary>
+      <div className="deep-dive-body">
+        <textarea
+          className="code-input"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          spellCheck="false"
+        />
+        <div className="hash-output">
+          <div>
+            <span className="output-label">SHA-256</span>
+            <code>{hashHex || "Computing..."}</code>
+          </div>
+          <div>
+            <span className="output-label">Changed positions</span>
+            <strong>{diffCount}</strong>
+          </div>
+        </div>
+      </div>
+    </details>
+  );
+}
+
+function SigningLab() {
+  const [mode, setMode] = useState("HSM");
+  const [signature, setSignature] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const handleSign = async () => {
+    setBusy(true);
+    try {
+      const keyPair = await crypto.subtle.generateKey(
+        {
+          name: "RSA-PSS",
+          modulusLength: 2048,
+          publicExponent: new Uint8Array([1, 0, 1]),
+          hash: "SHA-256",
+        },
+        true,
+        ["sign", "verify"],
+      );
+
+      const fingerprint = await digestText(INITIAL_HASH_TEXT);
+      const signed = await crypto.subtle.sign(
+        { name: "RSA-PSS", saltLength: 32 },
+        keyPair.privateKey,
+        encoder.encode(fingerprint),
+      );
+
+      setSignature(toBase64(signed));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <details className="deep-dive">
+      <summary>Signing demo: private key ব্যবহার করুন</summary>
+      <div className="deep-dive-body">
+        <div className="mode-switch">
+          {["HSM", "Smart Card", "Mobile"].map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={mode === item ? "chip is-active" : "chip"}
+              onClick={() => setMode(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <p className="demo-note">
+          Flow selected: <strong>{mode}</strong>. Demo signs the fingerprint string in-browser to
+          illustrate the private key step.
+        </p>
+        <button className="action-button" type="button" onClick={handleSign} disabled={busy}>
+          {busy ? "Signing..." : "Sign this fingerprint"}
+        </button>
+        {signature ? (
+          <div className="signature-output">
+            <span className="output-label">Signature (Base64)</span>
+            <code>{signature.slice(0, 144)}...</code>
+          </div>
+        ) : null}
+      </div>
+    </details>
+  );
+}
+
+function VerificationLab() {
+  const [signatureState, setSignatureState] = useState(null);
+  const [docText, setDocText] = useState(VERIFY_SOURCE_TEXT);
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const signOriginal = async () => {
+    const keyPair = await crypto.subtle.generateKey(
+      {
+        name: "RSA-PSS",
+        modulusLength: 2048,
+        publicExponent: new Uint8Array([1, 0, 1]),
+        hash: "SHA-256",
+      },
+      true,
+      ["sign", "verify"],
+    );
+
+    const signature = await crypto.subtle.sign(
+      { name: "RSA-PSS", saltLength: 32 },
+      keyPair.privateKey,
+      encoder.encode(VERIFY_SOURCE_TEXT),
+    );
+
+    setSignatureState({ keyPair, signature });
+    setDocText(VERIFY_SOURCE_TEXT);
+    setResult(null);
+  };
+
+  const verifyCurrent = async () => {
+    if (!signatureState) {
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const verified = await crypto.subtle.verify(
+        { name: "RSA-PSS", saltLength: 32 },
+        signatureState.keyPair.publicKey,
+        signatureState.signature,
+        encoder.encode(docText),
+      );
+
+      const currentHash = await digestText(docText);
+      const originalHash = await digestText(VERIFY_SOURCE_TEXT);
+      setResult({
+        verified,
+        currentHash,
+        originalHash,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <details className="deep-dive">
+      <summary>Verification demo: document বদলে signature ভাঙুন</summary>
+      <div className="deep-dive-body">
+        <div className="demo-actions">
+          <button className="action-button" type="button" onClick={signOriginal}>
+            Generate original signature
+          </button>
+          <button
+            className="action-button action-button--ghost"
+            type="button"
+            onClick={verifyCurrent}
+            disabled={!signatureState || busy}
+          >
+            {busy ? "Verifying..." : "Verify current document"}
+          </button>
+        </div>
+        <textarea
+          className="code-input"
+          value={docText}
+          onChange={(event) => setDocText(event.target.value)}
+          spellCheck="false"
+        />
+        {result ? (
+          <div className={result.verified ? "verify-result is-valid" : "verify-result is-invalid"}>
+            <strong>{result.verified ? "VALID" : "INVALID"}</strong>
+            <span>Original: {result.originalHash.slice(0, 16)}...</span>
+            <span>Current: {result.currentHash.slice(0, 16)}...</span>
+          </div>
+        ) : null}
+      </div>
+    </details>
+  );
+}
+
+function TrustLab() {
+  const [status, setStatus] = useState("GOOD");
+  const [checking, setChecking] = useState(false);
+  const [lastStatus, setLastStatus] = useState(null);
+
+  const runCheck = () => {
+    setChecking(true);
+    setLastStatus(null);
+    window.setTimeout(() => {
+      setChecking(false);
+      setLastStatus(status);
+    }, 900);
+  };
+
+  return (
+    <details className="deep-dive">
+      <summary>Certificate + OCSP inspect করুন</summary>
+      <div className="deep-dive-body">
+        <div className="certificate-table">
+          <div>
+            <span>Subject</span>
+            <strong>CN=Rima Akter, OU=Corporate Signer</strong>
+          </div>
+          <div>
+            <span>Issuer</span>
+            <strong>CN=Bangladesh Enterprise Issuing CA</strong>
+          </div>
+          <div>
+            <span>Validity</span>
+            <strong>2026-01-01 to 2027-01-01</strong>
+          </div>
+          <div>
+            <span>Serial</span>
+            <strong>74:C2:91:8F:4B</strong>
+          </div>
+        </div>
+
+        <div className="chain-rail">
+          <span>Signer Certificate</span>
+          <span>Issuing CA</span>
+          <span>Intermediate Trust</span>
+          <span>Root / Trust Store</span>
+        </div>
+
+        <div className="ocsp-panel">
+          <label htmlFor="ocsp-status">Simulation target</label>
+          <select
+            id="ocsp-status"
+            value={status}
+            onChange={(event) => setStatus(event.target.value)}
+          >
+            <option value="GOOD">GOOD</option>
+            <option value="REVOKED">REVOKED</option>
+            <option value="UNKNOWN">UNKNOWN</option>
+          </select>
+          <button className="action-button" type="button" onClick={runCheck} disabled={checking}>
+            {checking ? "Checking revocation..." : "Run OCSP simulation"}
+          </button>
+          {lastStatus ? (
+            <div className={`ocsp-result ocsp-result--${lastStatus.toLowerCase()}`}>
+              OCSP Response: {lastStatus}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </details>
+  );
+}
+
+function EndToEndPlayground() {
+  const [text, setText] = useState("Contract ID: 8734\nSigner: Tania Islam\nAmount: 220000 BDT");
+  const [hashHex, setHashHex] = useState("");
+  const [signature, setSignature] = useState("");
+  const [verification, setVerification] = useState(null);
+  const [keyPair, setKeyPair] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+
+    digestText(text).then((value) => {
+      if (active) {
+        setHashHex(value);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [text]);
+
+  const generateSignature = async () => {
+    const nextKeyPair =
+      keyPair ||
+      (await crypto.subtle.generateKey(
+        {
+          name: "RSA-PSS",
+          modulusLength: 2048,
+          publicExponent: new Uint8Array([1, 0, 1]),
+          hash: "SHA-256",
+        },
+        true,
+        ["sign", "verify"],
+      ));
+
+    if (!keyPair) {
+      setKeyPair(nextKeyPair);
+    }
+
+    const signed = await crypto.subtle.sign(
+      { name: "RSA-PSS", saltLength: 32 },
+      nextKeyPair.privateKey,
+      encoder.encode(text),
+    );
+
+    setSignature(toBase64(signed));
+    setVerification(null);
+  };
+
+  const verifySignature = async () => {
+    if (!keyPair || !signature) {
+      return;
+    }
+
+    const verified = await crypto.subtle.verify(
+      { name: "RSA-PSS", saltLength: 32 },
+      keyPair.publicKey,
+      fromBase64(signature),
+      encoder.encode(text),
+    );
+
+    setVerification(verified);
+  };
+
+  return (
+    <div className="playground-grid">
+      <textarea
+        className="code-input code-input--large"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        spellCheck="false"
+      />
+
+      <div className="playground-output">
+        <div className="stack-card">
+          <span className="output-label">Hash</span>
+          <code>{hashHex || "..."}</code>
+        </div>
+        <div className="demo-actions">
+          <button className="action-button" type="button" onClick={generateSignature}>
+            Generate signature
+          </button>
+          <button
+            className="action-button action-button--ghost"
+            type="button"
+            onClick={verifySignature}
+            disabled={!signature}
+          >
+            Verify signature
+          </button>
+        </div>
+        <div className="stack-card">
+          <span className="output-label">Signature</span>
+          <code>{signature ? `${signature.slice(0, 160)}...` : "No signature yet"}</code>
+        </div>
+        <div className={verification === null ? "playground-status" : verification ? "playground-status is-valid" : "playground-status is-invalid"}>
+          {verification === null ? "Verification pending" : verification ? "Signature valid" : "Signature invalid"}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const encoder = new TextEncoder();
+
+async function digestText(text) {
+  const buffer = await crypto.subtle.digest("SHA-256", encoder.encode(text));
+  return [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function countDiff(left, right) {
+  if (!left || !right || left.length !== right.length) {
+    return 0;
+  }
+
+  let total = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    if (left[index] !== right[index]) {
+      total += 1;
+    }
+  }
+  return total;
+}
+
+function toBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte);
+  });
+  return window.btoa(binary);
+}
+
+function fromBase64(value) {
+  const binary = window.atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return bytes.buffer;
+}
+
+export default App;
