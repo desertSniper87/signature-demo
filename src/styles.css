@@ -151,6 +151,12 @@ textarea {
   gap: 20px;
 }
 
+.lang-switcher {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 .hook-panel {
   min-height: 62svh;
   display: grid;
@@ -729,6 +735,11 @@ textarea {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+.scene-stage-labels--trust {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .scene-arrow {
   font-size: 2.4rem;
   color: var(--accent);
@@ -772,12 +783,20 @@ textarea {
   align-items: stretch;
 }
 
+.trust-journey {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
 .identity-panel,
 .identity-bridge__document,
 .identity-mini-demo,
 .hash-panel,
 .sign-panel,
 .verify-panel,
+.trust-panel,
 .vault-card,
 .signing-box {
   display: grid;
@@ -794,6 +813,7 @@ textarea {
 .hash-panel strong,
 .sign-panel strong,
 .verify-panel strong,
+.trust-panel strong,
 .vault-card strong,
 .signing-box strong {
   font-size: 1rem;
@@ -805,7 +825,8 @@ textarea {
 .identity-mini-demo p,
 .hash-panel span,
 .sign-panel span,
-.verify-panel span {
+.verify-panel span,
+.trust-panel span {
   color: var(--muted);
 }
 
@@ -832,6 +853,10 @@ textarea {
   align-content: start;
 }
 
+.trust-panel {
+  align-content: start;
+}
+
 .sign-panel .certificate-card,
 .sign-panel .pdf-sheet,
 .sign-panel .hash-box {
@@ -840,6 +865,10 @@ textarea {
 
 .verify-panel .certificate-card,
 .verify-panel .pdf-sheet {
+  width: 100%;
+}
+
+.trust-panel .certificate-card {
   width: 100%;
 }
 
@@ -885,8 +914,47 @@ textarea {
   gap: 16px;
 }
 
+.trust-final {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .avatar-node--receiver {
   justify-self: center;
+}
+
+.chain-scene--compact {
+  height: auto;
+}
+
+.root-anchor,
+.trust-store-list,
+.ocsp-badges {
+  display: grid;
+  gap: 10px;
+}
+
+.trust-store-list span,
+.ocsp-badges span {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem;
+}
+
+.ocsp-panel--scene {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.ocsp-badge--good {
+  color: var(--accent-2);
+  border-color: rgba(109, 255, 179, 0.28);
+  background: rgba(109, 255, 179, 0.08);
 }
 
 .hash-panel .pdf-sheet {
@@ -1230,12 +1298,14 @@ textarea {
   .scene-stage-labels--hashing,
   .scene-stage-labels--signing,
   .scene-stage-labels--verification,
+  .scene-stage-labels--trust,
   .identity-journey,
   .identity-lab,
   .hashing-journey,
   .signing-journey,
   .verification-journey,
-  .verify-split {
+  .verify-split,
+  .trust-journey {
     grid-template-columns: 1fr;
   }
 
@@ -1266,6 +1336,11 @@ textarea {
   }
 
   .verification-outcomes {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .trust-final {
     flex-direction: column;
     align-items: stretch;
   }
