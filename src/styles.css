@@ -724,6 +724,11 @@ textarea {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+.scene-stage-labels--verification {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .scene-arrow {
   font-size: 2.4rem;
   color: var(--accent);
@@ -760,11 +765,19 @@ textarea {
   align-items: stretch;
 }
 
+.verification-journey {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
 .identity-panel,
 .identity-bridge__document,
 .identity-mini-demo,
 .hash-panel,
 .sign-panel,
+.verify-panel,
 .vault-card,
 .signing-box {
   display: grid;
@@ -780,6 +793,7 @@ textarea {
 .identity-mini-demo strong,
 .hash-panel strong,
 .sign-panel strong,
+.verify-panel strong,
 .vault-card strong,
 .signing-box strong {
   font-size: 1rem;
@@ -790,7 +804,8 @@ textarea {
 .identity-transition,
 .identity-mini-demo p,
 .hash-panel span,
-.sign-panel span {
+.sign-panel span,
+.verify-panel span {
   color: var(--muted);
 }
 
@@ -813,9 +828,18 @@ textarea {
   align-content: start;
 }
 
+.verify-panel {
+  align-content: start;
+}
+
 .sign-panel .certificate-card,
 .sign-panel .pdf-sheet,
 .sign-panel .hash-box {
+  width: 100%;
+}
+
+.verify-panel .certificate-card,
+.verify-panel .pdf-sheet {
   width: 100%;
 }
 
@@ -853,6 +877,16 @@ textarea {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.verification-outcomes {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar-node--receiver {
+  justify-self: center;
 }
 
 .hash-panel .pdf-sheet {
@@ -1131,6 +1165,22 @@ textarea {
   border-radius: 18px;
 }
 
+.verify-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.verify-card--valid {
+  border-color: rgba(109, 255, 179, 0.28);
+  background: rgba(109, 255, 179, 0.08);
+}
+
+.verify-card--invalid {
+  border-color: rgba(255, 125, 125, 0.32);
+  background: rgba(255, 125, 125, 0.08);
+}
+
 .match-pill {
   margin-top: 18px;
   color: var(--accent-2);
@@ -1179,10 +1229,13 @@ textarea {
   .scene-stage-labels--identity,
   .scene-stage-labels--hashing,
   .scene-stage-labels--signing,
+  .scene-stage-labels--verification,
   .identity-journey,
   .identity-lab,
   .hashing-journey,
-  .signing-journey {
+  .signing-journey,
+  .verification-journey,
+  .verify-split {
     grid-template-columns: 1fr;
   }
 
@@ -1208,6 +1261,11 @@ textarea {
   }
 
   .signing-constraint {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .verification-outcomes {
     flex-direction: column;
     align-items: stretch;
   }

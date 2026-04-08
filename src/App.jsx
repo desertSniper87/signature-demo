@@ -117,15 +117,16 @@ const STEPS = [
     id: "verification",
     label: "06",
     kicker: "Verification",
-    question: "Document বদলালে কী হয়?",
-    title: "দলিল বদলালে signature টিকে না।",
-    plain: "If the hashes stop matching, trust collapses.",
+    question: "Can I trust this signature?",
+    title: "Anyone can independently verify the signature using the public key.",
+    plain: "Verification checks both signer identity and document integrity.",
     intro:
-      "Verifier extracts the content again, recomputes the hash, checks the signature with the public key, and decides whether trust still holds.",
-    stageTitle: "Compare and decide",
+      "A receiver gets the signed document, recomputes the fingerprint, uses the public key from the certificate, and checks whether everything still matches.",
+    stageTitle: "Verify independently",
     summary: [
-      "Recompute. Compare. Match or fail.",
-      "Tamper evidence is one of the strongest parts of digital signing.",
+      "Anyone can verify. Only one person needed to sign.",
+      "Matching hashes mean the document is intact and the signature is cryptographically valid.",
+      "Any document change or wrong key causes verification to fail.",
     ],
   },
   {
@@ -849,22 +850,78 @@ function PackagingScene() {
 function VerificationScene() {
   return (
     <div className="scene-stack">
-      <div className="scene-stage-labels">
-        <span>Compare</span>
+      <div className="scene-stage-labels scene-stage-labels--verification">
+        <span>Receiver</span>
+        <span>Signed file</span>
+        <span>Recompute</span>
+        <span>Public key</span>
         <span>Decision</span>
       </div>
-      <div className="scene-layout scene-layout--column">
-        <div className="verify-grid">
-          <div className="verify-card">
-            <span>Hash from document</span>
-            <strong>9c4e...61bf</strong>
+      <div className="verification-journey">
+        <div className="verify-panel">
+          <div className="avatar-node avatar-node--receiver">
+            <div className="avatar-head" />
+            <div className="avatar-body" />
           </div>
-          <div className="verify-card">
-            <span>Hash from signature</span>
-            <strong>9c4e...61bf</strong>
-          </div>
+          <strong>Now someone else receives the document.</strong>
         </div>
-        <div className="match-pill">MATCH</div>
+
+        <div className="verify-panel">
+          <div className="pdf-sheet pdf-sheet--compact">
+            <div className="pdf-lines" />
+            <div className="pdf-lines short" />
+            <div className="pdf-seal">Signed by: Rahim Uddin</div>
+          </div>
+          <strong>The signature is visible. But is it valid?</strong>
+        </div>
+
+        <div className="verify-panel">
+          <div className="verify-grid">
+            <div className="verify-card">
+              <span>Recomputed hash</span>
+              <strong>9c4e...61bf</strong>
+            </div>
+            <div className="verify-card">
+              <span>Hash from signature</span>
+              <strong>9c4e...61bf</strong>
+            </div>
+          </div>
+          <strong>The system recomputes the document fingerprint.</strong>
+        </div>
+
+        <div className="verify-panel">
+          <div className="certificate-card">
+            <span className="eyebrow">Public key</span>
+            <strong>From signer certificate</strong>
+            <span>Used for verification only</span>
+          </div>
+          <strong>The public key is used to verify the signature.</strong>
+        </div>
+
+        <div className="verify-panel">
+          <div className="verify-split">
+            <div className="verify-card verify-card--valid">
+              <span>Case 1</span>
+              <strong>VALID</strong>
+              <span>Hashes match</span>
+            </div>
+            <div className="verify-card verify-card--invalid">
+              <span>Case 2</span>
+              <strong>INVALID</strong>
+              <span>Changed file or wrong key</span>
+            </div>
+          </div>
+          <strong>If everything matches, it is valid. If anything changed, it fails.</strong>
+        </div>
+      </div>
+      <div className="verification-outcomes">
+        <div className="proof-list">
+          <span>Document not changed</span>
+          <span>Signed by claimed identity</span>
+          <span>Cryptographically valid</span>
+        </div>
+        <div className="scene-arrow">→</div>
+        <div className="hash-box hash-box--blue">But should you trust the certificate?</div>
       </div>
     </div>
   );
@@ -1187,10 +1244,12 @@ function VerificationLab() {
 
       const currentHash = await digestText(docText);
       const originalHash = await digestText(VERIFY_SOURCE_TEXT);
+      const publicKey = await crypto.subtle.exportKey("spki", signatureState.keyPair.publicKey);
       setResult({
         verified,
         currentHash,
         originalHash,
+        publicKey: toBase64(publicKey),
       });
     } finally {
       setBusy(false);
@@ -1198,9 +1257,14 @@ function VerificationLab() {
   };
 
   return (
-    <details className="deep-dive">
-      <summary>Verification demo: document বদলে signature ভাঙুন</summary>
+    <details className="deep-dive" open>
+      <summary>Verify it yourself: public key check</summary>
       <div className="deep-dive-body">
+        <p>
+          Verification is a public-key operation. The verifier recomputes the
+          document hash, checks the signature, and decides whether the signature
+          is still valid.
+        </p>
         <div className="demo-actions">
           <button className="action-button" type="button" onClick={signOriginal}>
             Generate original signature
@@ -1220,13 +1284,58 @@ function VerificationLab() {
           onChange={(event) => setDocText(event.target.value)}
           spellCheck="false"
         />
-        {result ? (
-          <div className={result.verified ? "verify-result is-valid" : "verify-result is-invalid"}>
-            <strong>{result.verified ? "VALID" : "INVALID"}</strong>
-            <span>Original: {result.originalHash.slice(0, 16)}...</span>
-            <span>Current: {result.currentHash.slice(0, 16)}...</span>
+        <div className="hash-output">
+          <div>
+            <span className="output-label">Public key</span>
+            <code>
+              {result?.publicKey
+                ? `${result.publicKey.slice(0, 88)}...`
+                : signatureState
+                  ? "Ready after verify"
+                  : "Generate a signature first"}
+            </code>
           </div>
+          <div>
+            <span className="output-label">Rule</span>
+            <strong>Anyone can verify</strong>
+          </div>
+        </div>
+        {result ? (
+          <>
+            <div className={result.verified ? "verify-result is-valid" : "verify-result is-invalid"}>
+              <strong>{result.verified ? "VALID" : "INVALID"}</strong>
+              <span>Original: {result.originalHash.slice(0, 16)}...</span>
+              <span>Current: {result.currentHash.slice(0, 16)}...</span>
+            </div>
+            <div className="verify-grid">
+              <div className="verify-card">
+                <span>Expected hash</span>
+                <strong>{result.originalHash.slice(0, 16)}...</strong>
+              </div>
+              <div className="verify-card">
+                <span>Current hash</span>
+                <strong>{result.currentHash.slice(0, 16)}...</strong>
+              </div>
+            </div>
+          </>
         ) : null}
+        <div className="info-grid">
+          <div>
+            <strong>Public key operation</strong>
+            <span>The verifier uses the public key from the certificate, never the private key.</span>
+          </div>
+          <div>
+            <strong>Compare hashes</strong>
+            <span>Verification succeeds only when the signature check and recomputed hash both match.</span>
+          </div>
+          <div>
+            <strong>Independent trust check</strong>
+            <span>Any recipient can repeat the same process and reach the same result.</span>
+          </div>
+        </div>
+        <p className="identity-transition">
+          The signature may be valid. But should you trust the certificate itself?
+        </p>
       </div>
     </details>
   );
