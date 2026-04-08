@@ -46,11 +46,13 @@ export const STEP_CONTENT = {
       intro:
         "Someone appears, doubt follows, identity is verified, a certificate is issued, and a key pair is created. Only then do we know who can sign.",
       stageTitle: "Identity to Key Pair",
+      tldr: "You cannot trust a signature until you trust who owns it.",
       summary: [
         "A signature means nothing if you cannot trust who owns it.",
         "Real-world identity must be verified and bound to a certificate by a trusted authority.",
         "The certificate carries the public key. The signer keeps the private key.",
       ],
+      bridge: "We now know who can sign. But how do we protect the document itself?",
     },
     {
       id: "document",
@@ -62,10 +64,12 @@ export const STEP_CONTENT = {
       intro:
         "PDF, contract, consent form, loan approval, procurement note. The document exists, but authenticity is still not proven.",
       stageTitle: "A document appears",
+      tldr: "A readable document is not the same thing as a trustworthy one.",
       summary: [
         "A document can move fast and still remain untrusted.",
         "Signature turns content into a claim backed by identity.",
       ],
+      bridge: "The document exists. Now we need a way to detect even the smallest change.",
     },
     {
       id: "hashing",
@@ -77,11 +81,13 @@ export const STEP_CONTENT = {
       intro:
         "The document is reduced to a mathematical fingerprint. Change one character, one amount, or one date, and the fingerprint changes completely.",
       stageTitle: "Integrity through hashing",
+      tldr: "Hashing turns the whole document into one tamper-sensitive fingerprint.",
       summary: [
         "Hash is the fingerprint of the document.",
         "Even a tiny edit produces a dramatically different result.",
         "This fixed-length fingerprint is what gets signed next.",
       ],
+      bridge: "Now we have the fingerprint. Who is allowed to approve it?",
     },
     {
       id: "signing",
@@ -93,11 +99,13 @@ export const STEP_CONTENT = {
       intro:
         "Identity and hash finally meet here. The certificate identifies the signer, the private key performs the signing, and the result attaches back to the document as proof.",
       stageTitle: "Identity meets hash",
+      tldr: "Signing is the moment identity and document integrity become one proof.",
       summary: [
         "Only the private-key holder can create the signature.",
         "The signature binds signer identity and document integrity together.",
         "Without the right private key, the signature cannot be forged in practice.",
       ],
+      bridge: "The signature exists. But how can everyone else check it independently?",
     },
     {
       id: "packaging",
@@ -109,10 +117,12 @@ export const STEP_CONTENT = {
       intro:
         "CMS / PKCS#7 style packaging keeps the signature portable. The verifier gets the file and the trust context together.",
       stageTitle: "Everything gets bundled",
+      tldr: "Proof becomes useful when it travels with the document.",
       summary: [
         "Verification data travels with the document.",
         "Portable trust matters when files leave your own system.",
       ],
+      bridge: "Now the verifier has the document and the proof. How do they check it?",
     },
     {
       id: "verification",
@@ -124,11 +134,13 @@ export const STEP_CONTENT = {
       intro:
         "A receiver gets the signed document, recomputes the fingerprint, uses the public key from the certificate, and checks whether everything still matches.",
       stageTitle: "Verify independently",
+      tldr: "Verification is independent: anyone can repeat it and get the same answer.",
       summary: [
         "Anyone can verify. Only one person needed to sign.",
         "Matching hashes mean the document is intact and the signature is cryptographically valid.",
         "Any document change or wrong key causes verification to fail.",
       ],
+      bridge: "The signature may be valid. But should you trust the certificate itself?",
     },
     {
       id: "trust",
@@ -140,11 +152,13 @@ export const STEP_CONTENT = {
       intro:
         "A valid signature can still come from an unknown issuer. Real trust appears only when the certificate chain reaches a trusted root and the certificate status is still good.",
       stageTitle: "Trust chain",
+      tldr: "Valid is not enough. Trust depends on the authority chain behind the certificate.",
       summary: [
         "Certificate Authorities issue certificates and create the hierarchy of trust.",
         "Your system trusts roots, then validates each link upward through the chain.",
         "OCSP or CRL checks confirm whether the certificate is still valid right now.",
       ],
+      bridge: "Trust is not a single feature. It is a system working end to end.",
     },
     {
       id: "use-cases",
@@ -156,6 +170,7 @@ export const STEP_CONTENT = {
       intro:
         "Bank forms, eKYC, contracts, procurement, government approvals. Digital signature succeeds when it removes friction without weakening proof.",
       stageTitle: "Real world",
+      tldr: "The real win is better workflow with stronger proof.",
       summary: [
         "Less courier. Less ambiguity. Better accountability.",
         "Trust becomes operational, not ceremonial.",
@@ -173,11 +188,13 @@ export const STEP_CONTENT = {
       intro:
         "প্রথমে একজন মানুষ দেখা দেয়, তারপর সন্দেহ আসে, identity verify হয়, certificate ইস্যু হয়, তারপর key pair তৈরি হয়। তখনই বোঝা যায় কে sign করতে পারে।",
       stageTitle: "Identity থেকে Key Pair",
+      tldr: "Signature trust করার আগে signer-এর identity trust করতে হবে।",
       summary: [
         "Signature-এর মালিক কে, তা জানা না থাকলে signature-এর অর্থ নেই।",
         "বাস্তব জগতের identity trusted authority-এর মাধ্যমে certificate-এ bind হতে হয়।",
         "Certificate public key বহন করে। Private key থাকে owner-এর কাছে।",
       ],
+      bridge: "এখন আমরা জানি কে sign করতে পারে। কিন্তু document-টাকেই কীভাবে সুরক্ষিত করব?",
     },
     {
       id: "document",
@@ -189,10 +206,12 @@ export const STEP_CONTENT = {
       intro:
         "PDF, contract, consent form, loan approval, procurement note. Document আছে, কিন্তু authenticity এখনো প্রমাণিত নয়।",
       stageTitle: "ডকুমেন্টের উপস্থিতি",
+      tldr: "Readable document আর trustworthy document এক জিনিস নয়।",
       summary: [
         "Document দ্রুত ছড়াতে পারে, তবু untrusted থাকতে পারে।",
         "Signature content-কে identity-backed claim-এ পরিণত করে।",
       ],
+      bridge: "Document আছে। এখন এমন একটি উপায় চাই, যা ক্ষুদ্রতম পরিবর্তনও ধরে ফেলবে।",
     },
     {
       id: "hashing",
@@ -204,11 +223,13 @@ export const STEP_CONTENT = {
       intro:
         "Document-কে একটি mathematical fingerprint-এ নামিয়ে আনা হয়। একটি character, amount, বা date বদলালেই fingerprint সম্পূর্ণ বদলে যায়।",
       stageTitle: "Hash দিয়ে integrity",
+      tldr: "Hashing পুরো document-কে একটি tamper-sensitive fingerprint-এ পরিণত করে।",
       summary: [
         "Hash হলো document-এর fingerprint।",
         "ছোট edit-ও একেবারে ভিন্ন result দেয়।",
         "এই fixed-length fingerprint-ই পরের ধাপে sign করা হয়।",
       ],
+      bridge: "এখন fingerprint আছে। এটিকে approve করার অধিকার কার?",
     },
     {
       id: "signing",
@@ -220,11 +241,13 @@ export const STEP_CONTENT = {
       intro:
         "এখানেই identity আর hash একসাথে আসে। Certificate signer-কে চিহ্নিত করে, private key signing করে, আর result document-এর সাথে proof হিসেবে যুক্ত হয়।",
       stageTitle: "Identity ও hash-এর মিলন",
+      tldr: "Signing-এই identity আর document integrity এক proof-এ মিলে যায়।",
       summary: [
         "শুধু private-key holder-ই signature তৈরি করতে পারে।",
         "Signature signer identity আর document integrity-কে একসাথে bind করে।",
         "সঠিক private key ছাড়া এটি বাস্তবে forge করা যায় না।",
       ],
+      bridge: "Signature তৈরি হলো। এখন অন্যরা কীভাবে independently এটি check করবে?",
     },
     {
       id: "packaging",
@@ -236,10 +259,12 @@ export const STEP_CONTENT = {
       intro:
         "CMS / PKCS#7 style packaging signature-কে portable করে। Verifier শুধু file না, trust context-ও পায়।",
       stageTitle: "সবকিছু একসাথে",
+      tldr: "Proof-এর আসল শক্তি তখনই, যখন তা document-এর সাথে ভ্রমণ করে।",
       summary: [
         "Verification-এর data document-এর সাথে travel করে।",
         "File system ছাড়িয়ে গেলেও portable trust জরুরি।",
       ],
+      bridge: "এখন verifier-এর কাছে document-ও আছে, proof-ও আছে। এবার check করবে কীভাবে?",
     },
     {
       id: "verification",
@@ -251,11 +276,13 @@ export const STEP_CONTENT = {
       intro:
         "একজন receiver signed document পায়, fingerprint আবার তৈরি করে, certificate-এর public key ব্যবহার করে দেখে সবকিছু মিলছে কি না।",
       stageTitle: "স্বাধীন যাচাই",
+      tldr: "Verification independent: যে কেউ repeat করে একই উত্তর পেতে পারে।",
       summary: [
         "যে কেউ verify করতে পারে। Sign করতে লাগে শুধু একজনকে।",
         "Hash মিললে document intact এবং signature cryptographically valid।",
         "Document change বা wrong key verification fail করায়।",
       ],
+      bridge: "Signature valid হতে পারে। কিন্তু certificate-টিকেও কি trust করবেন?",
     },
     {
       id: "trust",
@@ -267,11 +294,13 @@ export const STEP_CONTENT = {
       intro:
         "Valid signature unknown issuer থেকেও আসতে পারে। Real trust তখনই আসে, যখন certificate chain trusted root-এ পৌঁছে এবং status এখনো good থাকে।",
       stageTitle: "Trust chain",
+      tldr: "Valid হওয়াই যথেষ্ট নয়। Trust আসে authority chain থেকে।",
       summary: [
         "Certificate Authority-রা certificate issue করে এবং trust hierarchy তৈরি করে।",
         "আপনার system root-কে trust করে, তারপর chain-এর প্রতিটি link validate করে।",
         "OCSP বা CRL দেখে certificate এখনো valid আছে কি না।",
       ],
+      bridge: "Trust কোনো একক feature নয়। এটি পুরো system-এর যৌথ কাজ।",
     },
     {
       id: "use-cases",
@@ -283,6 +312,7 @@ export const STEP_CONTENT = {
       intro:
         "Bank forms, eKYC, contracts, procurement, government approvals. Digital signature সফল হয় যখন এটি friction কমায় কিন্তু proof দুর্বল করে না।",
       stageTitle: "বাস্তব ব্যবহার",
+      tldr: "সর্বোচ্চ লাভ crypto নয়, ভালো workflow আর defensible proof।",
       summary: [
         "কম courier। কম ambiguity। ভালো accountability।",
         "Trust তখন operational হয়, ceremonial নয়।",
@@ -300,11 +330,11 @@ export const UI_COPY = {
     hookTitleTop: "A document can look complete.",
     hookTitleBottom: "But can you trust it?",
     hookBody:
-      "Anyone can create a file. Trust is harder. Appearance alone cannot prove who signed it, whether it changed, or whether the signer should be believed.",
+      "This document says you owe 10,000 BDT. But if someone changes it to 100,000 BDT, appearance alone will not save you.",
     doubtEyebrow: "Doubt",
-    doubtTitle: "The same file can have multiple versions.",
+    doubtTitle: "What if the amount changed after approval?",
     doubtBody:
-      "The sender name can change, content can be edited, and a signature line can be faked. A normal digital document is fragile until trust is built.",
+      "The sender name can change, content can be edited, and the approved amount can be manipulated. A normal digital document is fragile until trust is built.",
     threeQuestionsEyebrow: "Three Questions",
     transformationEyebrow: "Transformation",
     transformationTitle: "Trust does not come from appearance. It is built.",
@@ -318,9 +348,9 @@ export const UI_COPY = {
     endToEndBody:
       "This is not a production signer. It is a browser-based educational simulator designed to make the concept flow obvious.",
     closingEyebrow: "Why This Matters",
-    closingTitle: "Digital signature is not just a crypto feature. It is trust infrastructure.",
+    closingTitle: "Trust is not a feature. It is a system.",
     closingBody:
-      "When identity, signature, certificate, chain, and revocation work together, the document becomes more than signed. It becomes defensible.",
+      "Identity, integrity, signature, verification, and trust chain work together. When they line up, the document becomes understandable, checkable, and defensible.",
     bangladeshCca: "Bangladesh CCA",
     backToJourney: "Back to journey",
     documentDiveSummary: "Why a plain document is not enough",
@@ -361,11 +391,11 @@ export const UI_COPY = {
     hookTitleTop: "একটি document দেখতে সম্পূর্ণ লাগতে পারে।",
     hookTitleBottom: "কিন্তু আপনি কি এটিকে trust করতে পারবেন?",
     hookBody:
-      "ফাইল যে কেউ বানাতে পারে। Trust বানানো কঠিন। শুধু চেহারা দেখে বোঝা যায় না কে sign করেছে, document বদলেছে কি না, বা signer-কে বিশ্বাস করা উচিত কি না।",
+      "এই document-এ লেখা আছে আপনি 10,000 BDT দেন। কিন্তু কেউ যদি এটিকে 100,000 BDT করে দেয়, শুধু চেহারা দেখে তা বুঝবেন কীভাবে?",
     doubtEyebrow: "সন্দেহ",
-    doubtTitle: "একই file-এর একাধিক রূপ থাকতে পারে।",
+    doubtTitle: "Approval-এর পর amount বদলে গেলে?",
     doubtBody:
-      "Sender name বদলাতে পারে, content edit হতে পারে, signature line fake হতে পারে। Trust তৈরি হওয়ার আগে একটি সাধারণ digital document ভঙ্গুর।",
+      "Sender name বদলাতে পারে, content edit হতে পারে, approved amount manipulate হতে পারে। Trust তৈরি হওয়ার আগে একটি সাধারণ digital document ভঙ্গুর।",
     threeQuestionsEyebrow: "তিনটি প্রশ্ন",
     transformationEyebrow: "রূপান্তর",
     transformationTitle: "Trust চেহারা থেকে আসে না। এটি তৈরি হয়।",
@@ -379,9 +409,9 @@ export const UI_COPY = {
     endToEndBody:
       "এটি production signer নয়। এটি browser-based educational simulator, যাতে পুরো concept flow সহজে বোঝা যায়।",
     closingEyebrow: "এটি কেন গুরুত্বপূর্ণ",
-    closingTitle: "Digital signature শুধু crypto feature নয়। এটি trust infrastructure।",
+    closingTitle: "Trust কোনো feature নয়। এটি একটি system।",
     closingBody:
-      "যখন identity, signature, certificate, chain, আর revocation একসাথে কাজ করে, তখন document শুধু signed হয় না। এটি defensible হয়ে ওঠে।",
+      "Identity, integrity, signature, verification, আর trust chain একসাথে কাজ করলে document শুধু signed থাকে না। এটি বোঝা যায়, যাচাই করা যায়, এবং defensible হয়।",
     bangladeshCca: "বাংলাদেশ CCA",
     backToJourney: "আবার যাত্রায় ফিরুন",
     documentDiveSummary: "কেন plain document যথেষ্ট নয়",

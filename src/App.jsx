@@ -117,6 +117,10 @@ function App() {
               <div className="pdf-lines short" />
               <div className="pdf-lines" />
               <div className="pdf-lines short" />
+              <div className="hook-amounts">
+                <span className="hook-amount hook-amount--original">10,000 BDT</span>
+                <span className="hook-amount hook-amount--changed">100,000 BDT</span>
+              </div>
             </div>
             <div className="hook-ghost hook-ghost--one" />
             <div className="hook-ghost hook-ghost--two" />
@@ -125,6 +129,7 @@ function App() {
                 <span key={item}>{item}</span>
               ))}
             </div>
+            <div className="hook-warning">Tamper risk</div>
             <div className="hook-beam" />
           </div>
         </div>
@@ -232,6 +237,7 @@ function App() {
                 </p>
                 <p className="step-question">{step.question}</p>
                 <h3>{step.title}</h3>
+                {step.tldr ? <p className="step-tldr">{step.tldr}</p> : null}
               </div>
               <p className="step-intro">{step.intro}</p>
               <ul className="step-summary">
@@ -239,6 +245,12 @@ function App() {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              {step.bridge ? (
+                <div className="step-bridge">
+                  <span className="eyebrow">Bridge</span>
+                  <p>{step.bridge}</p>
+                </div>
+              ) : null}
               <DeepDive stepId={step.id} copy={copy} lang={lang} />
             </article>
           ))}

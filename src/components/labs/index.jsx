@@ -163,6 +163,7 @@ export function SigningLab({ lang }) {
   const isBn = lang === "bn";
   const [mode, setMode] = useState("HSM");
   const [signature, setSignature] = useState("");
+  const [previousSignature, setPreviousSignature] = useState("");
   const [hashHex, setHashHex] = useState("");
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState(INITIAL_HASH_TEXT);
@@ -197,6 +198,7 @@ export function SigningLab({ lang }) {
       );
 
       setSignature(toBase64(signed));
+      setPreviousSignature((current) => (signature ? signature : current));
     } finally {
       setBusy(false);
     }
@@ -245,6 +247,23 @@ export function SigningLab({ lang }) {
             <code>{signature.slice(0, 144)}...</code>
             <p className="demo-note">
               {isBn ? "Signature readable document নয়। এটি এমন একটি cryptographic blob যা অন্যরা verify করতে পারে।" : "Signature != readable document. It is a cryptographic blob others can verify."}
+            </p>
+          </div>
+        ) : null}
+        {previousSignature && signature ? (
+          <div className="signature-compare">
+            <div className="document-card">
+              <span className="output-label">{isBn ? "Previous signature" : "Previous signature"}</span>
+              <code>{previousSignature.slice(0, 88)}...</code>
+            </div>
+            <div className="document-card">
+              <span className="output-label">{isBn ? "New signature" : "New signature"}</span>
+              <code>{signature.slice(0, 88)}...</code>
+            </div>
+            <p className="identity-transition">
+              {isBn
+                ? "একই document হলেও নতুন key দিয়ে sign করলে signature বদলে যায়।"
+                : "The same document signed with a different key produces a different signature."}
             </p>
           </div>
         ) : null}
@@ -329,6 +348,26 @@ export function VerificationLab({ lang }) {
         <div className="demo-actions">
           <button className="action-button" type="button" onClick={signOriginal}>
             {isBn ? "Original signature তৈরি করুন" : "Generate original signature"}
+          </button>
+          <button
+            className="action-button action-button--ghost"
+            type="button"
+            onClick={() => {
+              setDocText("Board Resolution\nApproved by: Ayesha Khan\nDate: 09 Apr 2026");
+              setResult(null);
+            }}
+          >
+            {isBn ? "Document tamper করুন" : "Tamper the document"}
+          </button>
+          <button
+            className="action-button action-button--ghost"
+            type="button"
+            onClick={() => {
+              setDocText(VERIFY_SOURCE_TEXT);
+              setResult(null);
+            }}
+          >
+            {isBn ? "Restore original" : "Restore original"}
           </button>
           <button className="action-button action-button--ghost" type="button" onClick={verifyCurrent} disabled={!signatureState || busy}>
             {busy ? "Verifying..." : isBn ? "বর্তমান document verify করুন" : "Verify current document"}

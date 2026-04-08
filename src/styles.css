@@ -102,6 +102,36 @@ textarea {
   transform: rotate(-1.5deg);
 }
 
+.hook-amounts {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.hook-amount,
+.hook-warning,
+.step-tldr,
+.step-bridge {
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.hook-amount {
+  width: fit-content;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.82rem;
+}
+
+.hook-amount--original {
+  color: var(--accent-2);
+}
+
+.hook-amount--changed {
+  color: var(--danger);
+}
+
 .hook-ghost {
   opacity: 0.18;
   z-index: 1;
@@ -144,6 +174,20 @@ textarea {
   background: linear-gradient(180deg, rgba(142, 227, 255, 0), rgba(142, 227, 255, 0.9));
   box-shadow: 0 0 30px rgba(142, 227, 255, 0.45);
   z-index: 2;
+}
+
+.hook-warning {
+  position: absolute;
+  top: 34px;
+  right: 28px;
+  z-index: 4;
+  padding: 10px 14px;
+  border-radius: 999px;
+  color: var(--danger);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .hook-copy {
@@ -407,6 +451,14 @@ textarea {
   margin-bottom: 14px;
 }
 
+.step-tldr {
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  color: var(--text);
+  line-height: 1.7;
+}
+
 .story-step h3 {
   max-width: 14ch;
   font-size: clamp(2.2rem, 4vw, 4rem);
@@ -436,6 +488,18 @@ textarea {
   height: 8px;
   border-radius: 50%;
   background: var(--accent-2);
+}
+
+.step-bridge {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border-radius: 22px;
+}
+
+.step-bridge p {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.75;
 }
 
 .deep-dive {
@@ -533,6 +597,11 @@ textarea {
 .hash-compare {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.signature-compare {
+  display: grid;
   gap: 14px;
 }
 
