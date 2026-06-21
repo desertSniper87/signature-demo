@@ -1,14 +1,17 @@
+import { UI_COPY, IDENTITY_PROFILES } from "../../data/content";
+
 export function IdentityScene({ lang }) {
-    const isBn = lang === "bn";
+    const copy = UI_COPY[lang].scenes;
+    const profile = IDENTITY_PROFILES[0]; // Rahim Uddin
 
     return (
         <div className="scene-stack">
             <div className="scene-stage-labels scene-stage-labels--identity">
-                <span>Signer</span>
-                <span>{isBn ? "সন্দেহ" : "Doubt"}</span>
-                <span>{isBn ? "যাচাই" : "Verification"}</span>
-                <span>Certificate</span>
-                <span>Keys</span>
+                <span>{copy.identityLabels[0]}</span>
+                <span>{copy.identityLabels[1]}</span>
+                <span>{copy.identityLabels[2]}</span>
+                <span>{copy.identityLabels[3]}</span>
+                <span>{copy.identityLabels[4]}</span>
             </div>
             <div className="identity-journey">
                 <div className="identity-panel identity-panel--person">
@@ -16,7 +19,7 @@ export function IdentityScene({ lang }) {
                         <div className="avatar-head" />
                         <div className="avatar-body" />
                     </div>
-                    <strong>{isBn ? "প্রতিটি signature কারও না কারও থেকে আসে।" : "Every signature comes from someone."}</strong>
+                    <strong>{copy.identityText[0]}</strong>
                 </div>
 
                 <div className="identity-panel identity-panel--doubt">
@@ -25,7 +28,7 @@ export function IdentityScene({ lang }) {
                         <div className="clone clone--two" />
                         <div className="clone clone--three" />
                     </div>
-                    <strong>{isBn ? "কিন্তু আপনি কীভাবে জানবেন তিনি আসলে কে?" : "But how do you know who they really are?"}</strong>
+                    <strong>{copy.identityText[1]}</strong>
                 </div>
 
                 <div className="identity-panel identity-panel--verification">
@@ -34,35 +37,35 @@ export function IdentityScene({ lang }) {
                         <span>Face match</span>
                         <span>Approval</span>
                     </div>
-                    <strong>{isBn ? "Identity অবশ্যই verify হতে হবে।" : "Identity must be verified."}</strong>
-                    <span>{isBn ? "বাস্তব identity থেকে digitally confirmed অবস্থা" : "Real-world identity to digitally confirmed"}</span>
+                    <strong>{copy.identityText[2]}</strong>
+                    <span>{copy.identityText[3]}</span>
                 </div>
 
                 <div className="identity-panel identity-panel--certificate">
                     <span className="eyebrow">X.509 Certificate</span>
-                    <strong>CN=Rahim Uddin</strong>
-                    <span>Issuer: Bangladesh Certifying Authority</span>
-                    <span>Valid: 08 Apr 2026 to 08 Apr 2027</span>
+                    <strong>{profile.subject.split(", ")[0]}</strong>
+                    <span>Issuer: {profile.issuer}</span>
+                    <span>Valid: {profile.validFrom} to {profile.validTo}</span>
                 </div>
 
                 <div className="identity-panel identity-panel--keys">
                     <div className="key-split">
                         <div className="key-chip key-chip--private">
                             <span>Private key</span>
-                            <strong>{isBn ? "গোপন রাখা হয়" : "Kept secret"}</strong>
+                            <strong>{copy.identityText[4]}</strong>
                         </div>
                         <div className="key-chip key-chip--public">
                             <span>Public key</span>
-                            <strong>{isBn ? "সবার সাথে ভাগ করা যায়" : "Shared widely"}</strong>
+                            <strong>{copy.identityText[5]}</strong>
                         </div>
                     </div>
-                    <strong>{isBn ? "একটি key pair তৈরি হয়।" : "A key pair is created."}</strong>
+                    <strong>{copy.identityText[6]}</strong>
                 </div>
             </div>
             <div className="identity-bridge">
                 <div className="identity-bridge__document">
                     <span className="eyebrow">Ready</span>
-                    <strong>{isBn ? "এখন আমরা জানি কে sign করতে পারে।" : "Now we know who can sign."}</strong>
+                    <strong>{copy.identityText[7]}</strong>
                 </div>
                 <div className="scene-arrow">→</div>
                 <div className="pdf-sheet pdf-sheet--identity">

@@ -417,6 +417,50 @@ export const UI_COPY = {
       valid: "Signature valid",
       invalid: "Signature invalid",
     },
+    scenes: {
+      identityLabels: ["Signer", "Doubt", "Verification", "Certificate", "Keys"],
+      identityText: [
+        "Every signature comes from someone.",
+        "But how do you know who they really are?",
+        "Identity must be verified.",
+        "Real-world identity to digitally confirmed",
+        "Kept secret",
+        "Shared widely",
+        "A key pair is created.",
+        "Now we know who can sign."
+      ],
+      signingLabels: ["Identity", "Fingerprint", "Private key", "Signature", "Attached"],
+      signingText: [
+        "Approver identity",
+        "Manager certificate + public key",
+        "We now have the approver's verified identity.",
+        "And we have the document fingerprint.",
+        "Personal Stamp & Vault",
+        "Only the owner controls the private key.",
+        "The fingerprint is signed using the private key.",
+        "The signature attaches to the document and proves both.",
+        "Wrong key or changed file → invalid",
+        "Now anyone can verify it"
+      ],
+      trustLabels: ["Doubt", "CA", "Chain", "Root", "Status"],
+      trustText: [
+        "Issuer: Unknown",
+        "The signature is valid, but do you trust who issued it?",
+        "Trusted CA issues certificates",
+        "Identity is vouched for by an issuer",
+        "Certificates are issued by trusted authorities.",
+        "User Certificate",
+        "Intermediate CA",
+        "Trust is built as a chain.",
+        "Passport Hierarchy",
+        "Root authorities are trusted by your system.",
+        "User",
+        "Intermediate",
+        "Chain verified",
+        "The system validates each link and checks revocation status.",
+        "Now the document is truly trusted"
+      ]
+    }
   },
   bn: {
     appLanguage: "অ্যাপের ভাষা",
@@ -481,6 +525,50 @@ export const UI_COPY = {
       valid: "Signature valid",
       invalid: "Signature invalid",
     },
+    scenes: {
+      identityLabels: ["Signer", "সন্দেহ", "যাচাই", "Certificate", "Keys"],
+      identityText: [
+        "প্রতিটি signature কারও না কারও থেকে আসে।",
+        "কিন্তু আপনি কীভাবে জানবেন তিনি আসলে কে?",
+        "Identity অবশ্যই verify হতে হবে।",
+        "বাস্তব identity থেকে digitally confirmed অবস্থা",
+        "গোপন রাখা হয়",
+        "সবার সাথে ভাগ করা যায়",
+        "একটি key pair তৈরি হয়।",
+        "এখন আমরা জানি কে sign করতে পারে।"
+      ],
+      signingLabels: ["Identity", "Fingerprint", "Private key", "Signature", "Attached"],
+      signingText: [
+        "অনুমোদনকারীর পরিচয়",
+        "Manager certificate + public key",
+        "এখন approver-এর verified identity উপস্থিত।",
+        "এবং document fingerprint-ও আছে।",
+        "Personal Stamp & Vault",
+        "শুধু owner-ই private key নিয়ন্ত্রণ করে।",
+        "Fingerprint private key দিয়ে sign করা হয়।",
+        "Signature document-এর সাথে যুক্ত হয় এবং দুটোই প্রমাণ করে।",
+        "ভুল key বা বদলে যাওয়া file → invalid",
+        "এখন যে কেউ এটি verify করতে পারে"
+      ],
+      trustLabels: ["সন্দেহ", "CA", "Chain", "Root", "Status"],
+      trustText: [
+        "ইস্যুয়ার: অজানা",
+        "Signature valid, কিন্তু issuer-কে trust করবেন?",
+        "Trusted CA certificate issue করে",
+        "Issuer identity-র জন্য vouch করে",
+        "Certificate trusted authority issue করে।",
+        "User Cert",
+        "Intermediate",
+        "Trust chain আকারে তৈরি হয়।",
+        "Passport Hierarchy",
+        "System root authority-কে trust করে।",
+        "User",
+        "Intermediate",
+        "Chain verified",
+        "System chain validate করে, তারপর revocation status check করে।",
+        "এখন document-টি সত্যিকারের trusted"
+      ]
+    }
   },
 };
 

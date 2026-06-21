@@ -23,7 +23,7 @@ export function HierarchyScene({ step, nodes }) {
           start: "top top",
           end: "bottom bottom",
           pin: visual,
-          pinSpacing: false,
+          pinSpacing: true,
           scrub: true,
         }),
       );

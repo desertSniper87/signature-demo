@@ -4,7 +4,7 @@
   --panel: rgba(10, 19, 30, 0.76);
   --panel-strong: rgba(13, 24, 38, 0.92);
   --text: #edf3ff;
-  --muted: #96acc7;
+  --muted: #a6c4ea;
   --line: rgba(156, 191, 226, 0.18);
   --line-strong: rgba(156, 191, 226, 0.36);
   --accent: #8ee3ff;
@@ -14,6 +14,34 @@
   --public: #7db5ff;
   --danger: #ff7d7d;
   --shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only-focusable:focus,
+.sr-only-focusable:focus-visible {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 0.5rem 1rem;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  background: var(--bg);
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  z-index: 100;
 }
 
 * {
@@ -418,7 +446,7 @@ textarea {
 }
 
 .scene-meta h2 {
-  font-size: clamp(2.4rem, 3.4vw, 3.6rem);
+  font-size: clamp(1.8rem, 3.4vw, 3.6rem);
   line-height: 1.02;
 }
 
@@ -971,121 +999,8 @@ textarea {
   flex-direction: column;
 }
 
-.scene-stage-labels--identity {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
+/* Journeys moved to cinematic.css */
 
-.scene-stage-labels--hashing {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.scene-stage-labels--signing {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.scene-stage-labels--verification {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.scene-stage-labels--trust {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.scene-arrow {
-  font-size: 2.4rem;
-  color: var(--accent);
-}
-
-.scene-arrow--down {
-  line-height: 1;
-}
-
-.avatar-node {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-}
-
-.identity-journey {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  align-items: stretch;
-}
-
-.hashing-journey {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
-  align-items: stretch;
-}
-
-.signing-journey {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
-  align-items: stretch;
-}
-
-.verification-journey {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
-  align-items: stretch;
-}
-
-.trust-journey {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
-  align-items: stretch;
-}
-
-.identity-panel,
-.identity-bridge__document,
-.identity-mini-demo,
-.hash-panel,
-.sign-panel,
-.verify-panel,
-.trust-panel,
-.vault-card,
-.signing-box {
-  display: grid;
-  gap: 12px;
-  padding: 20px;
-  border: 1px solid var(--line-strong);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(12px);
-}
-
-.identity-panel strong,
-.identity-bridge__document strong,
-.identity-mini-demo strong,
-.hash-panel strong,
-.sign-panel strong,
-.verify-panel strong,
-.trust-panel strong,
-.vault-card strong,
-.signing-box strong {
-  font-size: 0.92rem;
-  line-height: 1.45;
-}
-
-.identity-panel span:not(.eyebrow),
-.identity-transition,
-.identity-mini-demo p,
-.hash-panel span,
-.sign-panel span,
-.verify-panel span,
-.trust-panel span {
-  color: var(--muted);
-}
 
 .identity-panel--person,
 .identity-panel--certificate {

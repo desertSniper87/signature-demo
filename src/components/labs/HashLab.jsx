@@ -39,13 +39,13 @@ export function HashLab({ lang }) {
             <div className="deep-dive-body">
                 <p>{isBn ? "Text লিখুন বা document excerpt paste করুন। Hash সঙ্গে সঙ্গে update হবে। ছোট edit-ও পুরো ভিন্ন fingerprint তৈরি করে।" : "Type text or paste a document excerpt. The hash updates instantly. A tiny edit creates a completely different fingerprint."}</p>
                 <div className="demo-actions">
-                    <button className="action-button" type="button" onClick={() => setText("Hello")}>
+                    <button className="action-button" type="button" onClick={() => setText("Hello")} aria-label="Set text to Hello">
                         Use: Hello
                     </button>
-                    <button className="action-button action-button--ghost" type="button" onClick={() => setText(quickExample)}>
+                    <button className="action-button action-button--ghost" type="button" onClick={() => setText(quickExample)} aria-label="Toggle text case">
                         {isBn ? "Case বদলান" : "Toggle case"}
                     </button>
-                    <button className="action-button action-button--ghost" type="button" onClick={() => setText(INITIAL_HASH_TEXT)}>
+                    <button className="action-button action-button--ghost" type="button" onClick={() => setText(INITIAL_HASH_TEXT)} aria-label="Reset document to original text">
                         {isBn ? "Document reset" : "Reset document"}
                     </button>
                 </div>

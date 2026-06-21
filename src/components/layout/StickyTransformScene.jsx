@@ -31,7 +31,7 @@ export function StickyTransformScene({ steps, copy, visualComponents }) {
           start: "top top",
           end: "bottom bottom",
           pin: visualContainer,
-          pinSpacing: false,
+          pinSpacing: true,
         }),
       );
     }
@@ -66,8 +66,8 @@ export function StickyTransformScene({ steps, copy, visualComponents }) {
         },
       });
       hashTimeline
-        .to(visualDoc, { opacity: 0, scale: 0.88, duration: 1 })
-        .fromTo(visualHash, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 1 }, "<");
+        .to(visualDoc, { opacity: 0, scale: 0.88, duration: 1, immediateRender: false })
+        .fromTo(visualHash, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 1, immediateRender: false }, "<");
 
       // Hash → Sign transition happens during the sign section (60%-82% of total scroll)
       const signTimeline = gsap.timeline({
@@ -79,8 +79,8 @@ export function StickyTransformScene({ steps, copy, visualComponents }) {
         },
       });
       signTimeline
-        .to(visualHash, { opacity: 0, duration: 1 })
-        .fromTo(visualSign, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1 }, "<");
+        .to(visualHash, { opacity: 0, duration: 1, immediateRender: false })
+        .fromTo(visualSign, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, immediateRender: false }, "<");
 
       disposables.push(hashTimeline, signTimeline);
     }

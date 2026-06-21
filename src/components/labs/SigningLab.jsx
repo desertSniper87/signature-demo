@@ -53,9 +53,9 @@ export function SigningLab({ lang }) {
             <summary>{isBn ? "নিজে sign করুন: fingerprint + private key" : "Try signing: fingerprint + private key"}</summary>
             <div className="deep-dive-body">
                 <p>{isBn ? "Signing পুরো document encrypt করে না। এটি document fingerprint-এর উপর private key operation চালিয়ে একটি cryptographic blob তৈরি করে।" : "Signing does not encrypt the whole document. It applies the private key operation to the document fingerprint and produces a cryptographic blob."}</p>
-                <div className="mode-switch">
+                <div className="mode-switch" role="group" aria-label="Signing mode selection">
                     {["HSM", "Smart Card", "Mobile"].map((item) => (
-                        <button key={item} type="button" className={mode === item ? "chip is-active" : "chip"} onClick={() => setMode(item)}>
+                        <button key={item} type="button" className={mode === item ? "chip is-active" : "chip"} onClick={() => setMode(item)} aria-pressed={mode === item} aria-label={`Select ${item} mode`}>
                             {item}
                         </button>
                     ))}
@@ -84,7 +84,7 @@ export function SigningLab({ lang }) {
                         </strong>
                     </div>
                 </div>
-                <button className="action-button" type="button" onClick={handleSign} disabled={busy}>
+                <button className="action-button" type="button" onClick={handleSign} disabled={busy} aria-label="Sign this fingerprint">
                     {busy ? "Signing..." : isBn ? "এই fingerprint sign করুন" : "Sign this fingerprint"}
                 </button>
                 {signature ? (

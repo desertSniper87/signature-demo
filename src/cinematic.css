@@ -3,9 +3,44 @@
 /* 1. Hero / Full Bleed */
 .lang-switcher-fixed {
   position: fixed;
-  top: 1rem;
-  right: 1rem;
+  top: 1.25rem;
+  right: 1.25rem;
   z-index: 50;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: rgba(7, 17, 27, 0.72);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(156, 191, 226, 0.18);
+}
+
+@media (max-width: 768px) {
+  .lang-switcher-fixed {
+    position: absolute; /* Allow scrolling away on mobile */
+    top: 1rem;
+    right: 1rem;
+  }
+}
+
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 1.2rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  z-index: 9999;
+  transition: opacity 0.5s ease-out;
+  pointer-events: all;
+}
+
+.loading-overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .hero-scene {
@@ -56,35 +91,38 @@
 /* 2. Split Scene */
 .split-scene {
   position: relative;
+  padding-top: 5.75rem;
 }
 
 .split-content {
   display: grid;
   grid-template-columns: minmax(320px, 0.85fr) minmax(640px, 1.15fr);
-  max-width: 1400px;
+  max-width: 1520px;
   margin: 0 auto;
-  gap: 8vw;
+  gap: 5vw;
 }
 
 .split-text {
-  padding: 10vh 0 10vh 4vw;
+  padding: 8vh 0 10vh 4vw;
 }
 
 .split-text-block {
-  min-height: 80svh; /* Each idea takes up almost a full screen to sparse them out */
+  min-height: 72svh; /* Each idea takes up almost a full screen to sparse them out */
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
 .split-text-block h2 {
-  font-size: clamp(3rem, 5vw, 4.5rem);
-  margin-bottom: 2rem;
+  font-size: clamp(2rem, 4.6vw, 4.2rem);
+  margin-bottom: 2.25rem;
+  max-width: 10ch;
 }
 
 .split-text-block p {
-  font-size: 1.3rem;
-  line-height: 2;
+  font-size: 1.18rem;
+  line-height: 1.9;
+  max-width: 30ch;
 }
 
 .split-visual {
@@ -92,8 +130,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4vh 0;
+  padding: 2vh 0 4vh;
   min-width: 0;
+}
+
+.split-scene--packaging .split-content,
+.split-scene--verification .split-content {
+  grid-template-columns: minmax(260px, 0.62fr) minmax(860px, 1.38fr);
+}
+
+.split-scene--packaging .split-text-block h2,
+.split-scene--verification .split-text-block h2 {
+  font-size: clamp(2.6rem, 4.1vw, 3.8rem);
+  max-width: 7ch;
+}
+
+.split-scene--packaging .split-text-block,
+.split-scene--verification .split-text-block {
+  min-height: 64svh;
+}
+
+.split-scene--packaging .split-visual .scene-stage-labels,
+.split-scene--verification .split-visual .scene-stage-labels {
+  margin-top: 0.5rem;
 }
 
 /* 3. Sticky Transform Scene (The Core) */
@@ -120,8 +179,9 @@
   position: relative; /* Restores normal flow height bounds for the section */
   width: min(34vw, 520px);
   padding-left: 5vw;
-  z-index: 2;
+  z-index: 10;
   pointer-events: none; /* Let clicks pass to interactive visual if needed */
+  margin-bottom: 30svh; /* Prevents next scene from Entering too early */
 }
 
 .section-trigger {
@@ -189,6 +249,10 @@
     align-items: center;
     justify-content: center;
 }
+
+.visual-doc { z-index: 1; }
+.visual-hash { z-index: 2; }
+.visual-sign { z-index: 3; }
 
 /* 4. Comparison Scene */
 .comparison-scene {
@@ -274,6 +338,75 @@
   background: var(--accent-2);
 }
 
+/* 7. Scene Journey Shared Components (Refactored from styles.css) */
+.scene-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+}
+
+.scene-stage-labels {
+  display: grid;
+  gap: 16px;
+  color: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.scene-stage-labels--identity { grid-template-columns: repeat(3, 1fr); }
+.scene-stage-labels--hashing,
+.scene-stage-labels--signing,
+.scene-stage-labels--verification,
+.scene-stage-labels--trust { grid-template-columns: repeat(5, 1fr); }
+
+.identity-journey, .hashing-journey, .signing-journey, .verification-journey, .trust-journey {
+  display: grid;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.identity-journey { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.hashing-journey, .signing-journey, .verification-journey, .trust-journey {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.identity-panel, .hash-panel, .sign-panel, .verify-panel, .trust-panel, .vault-card, .signing-box {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(8px);
+  align-content: start;
+}
+
+.identity-panel strong, .hash-panel strong, .sign-panel strong, .verify-panel strong, .trust-panel strong {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.identity-panel span:not(.eyebrow), .hash-panel span, .sign-panel span, .verify-panel span, .trust-panel span {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.scene-arrow {
+  font-size: 2rem;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
 /* 6. Panel Scene */
 .panel-scene {
   min-height: 100svh;
@@ -299,6 +432,12 @@
 .hierarchy-visual .scene-stack {
   width: 100%;
   height: 100%;
+  overflow-y: auto;
+}
+
+.hierarchy-visual .scene-stack {
+  gap: 16px;
+  padding-right: 8px;
 }
 
 .split-visual .scene-stage-labels,
@@ -313,6 +452,40 @@
   white-space: normal;
   text-align: center;
   line-height: 1.25;
+}
+
+.split-scene--verification .split-visual .hierarchy-visual .trust-journey {
+  gap: 10px;
+}
+
+.split-scene--verification .split-visual .verify-panel {
+  min-width: 0;
+  padding: 16px;
+}
+
+.split-scene--verification .split-visual .verify-card,
+.split-scene--verification .split-visual .certificate-card,
+.split-scene--verification .split-visual .pdf-sheet,
+.split-scene--verification .split-visual .hash-box,
+.split-scene--verification .split-visual .scene-stage-labels span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.split-scene--packaging .split-visual .package-scene {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.split-scene--packaging .split-visual .package-item.is-wide,
+.split-scene--packaging .split-visual .signing-constraint {
+  grid-column: 1 / -1;
+}
+
+.split-scene--packaging .split-visual .package-item,
+.split-scene--packaging .split-visual .hash-box {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .sticky-visual-container .hashing-journey,
@@ -371,6 +544,51 @@
 .hierarchy-visual .chain-scene--compact .chain-node {
   min-width: 0;
   width: 100%;
+  padding: 8px 10px;
+  font-size: 0.75rem;
+}
+
+.hierarchy-visual .chain-link {
+  height: 16px;
+}
+
+.hierarchy-visual .trust-panel .analogy-pill {
+  padding: 4px 8px;
+  font-size: 0.65rem;
+}
+
+.hierarchy-visual .trust-panel .root-anchor {
+  gap: 8px;
+}
+
+.hierarchy-visual .trust-panel .trust-store-list {
+  gap: 6px;
+}
+
+.hierarchy-visual .trust-panel .trust-store-list span {
+  padding: 6px 8px;
+  font-size: 0.7rem;
+}
+
+.hierarchy-visual .trust-panel .ocsp-panel--scene {
+  gap: 8px;
+}
+
+.hierarchy-visual .trust-panel .chain-rail {
+  gap: 6px;
+}
+
+.hierarchy-visual .trust-panel .chain-rail span {
+  font-size: 0.7rem;
+}
+
+.hierarchy-visual .trust-panel .ocsp-badges {
+  gap: 6px;
+}
+
+.hierarchy-visual .trust-panel .ocsp-badge {
+  padding: 4px 8px;
+  font-size: 0.7rem;
 }
 
 .hierarchy-visual .chain-scene--compact {
@@ -390,15 +608,41 @@
 }
 
 .hierarchy-visual .trust-journey {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.hierarchy-visual .trust-panel:nth-child(4) {
-  grid-column: span 2;
+.hierarchy-visual .trust-panel {
+  padding: 12px;
+  gap: 8px;
 }
 
+.hierarchy-visual .trust-panel strong {
+  font-size: 0.85rem;
+}
+
+.hierarchy-visual .trust-panel .verify-card,
+.hierarchy-visual .trust-panel .certificate-card {
+  padding: 10px;
+}
+
+.hierarchy-visual .trust-panel:nth-child(4),
 .hierarchy-visual .trust-panel:nth-child(5) {
   grid-column: span 1;
+}
+
+.hierarchy-visual .trust-final {
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+}
+
+.hierarchy-visual .trust-final .proof-list {
+  gap: 6px;
+}
+
+.hierarchy-visual .trust-final .proof-list span {
+  padding: 6px 10px;
+  font-size: 0.7rem;
 }
 
 .sticky-visual-container .scene-arrow,
@@ -425,6 +669,11 @@
     padding: 0 3vw;
   }
 
+  .split-scene--packaging .split-content,
+  .split-scene--verification .split-content {
+    grid-template-columns: 1fr;
+  }
+
   .scrolling-text-overlay {
     width: min(40vw, 460px);
   }
@@ -434,21 +683,51 @@
   }
 }
 
-@media (max-width: 980px) {
-  .scrolling-text-overlay {
-    position: relative;
-    width: 100%;
-    padding: 0 24px;
+@media (max-width: 768px) {
+  .lang-switcher-fixed {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    padding: 0.15rem;
+    background: rgba(7, 17, 27, 0.85);
+  }
+  
+  .lang-switcher-fixed .chip {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.65rem;
   }
 
-  .sticky-visual-container {
-    position: sticky;
-    top: 0;
-    padding: 0 24px;
+  /* Force all journey grids and lists to single column on mobile */
+  .identity-journey, .hashing-journey, .signing-journey, .verification-journey, .trust-journey {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .scene-stage-labels--identity,
+  .scene-stage-labels--hashing,
+  .scene-stage-labels--signing,
+  .scene-stage-labels--verification,
+  .scene-stage-labels--trust {
+    grid-template-columns: 1fr !important;
+    gap: 8px;
+    font-size: 0.65rem;
+  }
+  
+  .proof-list {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .split-text-block h2 {
+    font-size: 1.75rem;
+  }
+
+  .floating-text-block h2 {
+    font-size: 1.6rem;
   }
 
   .visual-anchor {
-    width: min(100%, 760px);
-    height: min(760px, 76vh);
+    width: 100%;
+    height: 50vh;
   }
 }

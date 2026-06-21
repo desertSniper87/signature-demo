@@ -21,7 +21,7 @@ export function SplitScene({ step, visualContainer }) {
           start: "top top",
           end: "bottom bottom",
           pin: visual,
-          pinSpacing: false,
+          pinSpacing: true,
           scrub: true,
         }),
       );
@@ -53,7 +53,7 @@ export function SplitScene({ step, visualContainer }) {
   }, []);
 
   return (
-    <section className="split-scene" ref={containerRef}>
+    <section className={`split-scene split-scene--${step.id}`} ref={containerRef}>
       <div className="split-content">
         <div className="split-text">
           <div className="split-text-block">
